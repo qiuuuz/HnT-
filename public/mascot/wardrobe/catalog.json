@@ -1,0 +1,140 @@
+{
+  "version": "3.0.0",
+  "canvas": {
+    "logicalWidth": 32,
+    "logicalHeight": 40,
+    "pixelScale": 10,
+    "outputWidth": 320,
+    "outputHeight": 400,
+    "renderingHint": "pixelated"
+  },
+  "animations": {
+    "animatedSlots": ["base", "bottom", "shoes", "top"],
+    "headBobSlots": ["expression", "hair", "hair_back", "glasses", "head_acc", "back_acc"],
+    "posePathTemplate": "/mascot/wardrobe/{folder}/poses/{pose}/{id}.png",
+    "slotFolders": { "base": "base", "bottom": "bottoms", "shoes": "shoes", "top": "tops" },
+    "poses": {
+      "idle":    { "headBobLogicalPx": 0 },
+      "walk-1":  { "headBobLogicalPx": -1 },
+      "walk-2":  { "headBobLogicalPx": 0 },
+      "walk-3":  { "headBobLogicalPx": -1 },
+      "jump":    { "headBobLogicalPx": -2 },
+      "climb-1": { "headBobLogicalPx": -1 },
+      "climb-2": { "headBobLogicalPx": -1 }
+    },
+    "clips": {
+      "idle":  { "frames": ["idle"], "fps": 1 },
+      "walk":  { "frames": ["walk-1", "walk-2", "walk-3", "walk-2"], "fps": 8 },
+      "jump":  { "frames": ["jump"], "fps": 6 },
+      "climb": { "frames": ["climb-1", "climb-2"], "fps": 6 }
+    }
+  },
+  "layerOrder": [
+    { "slot": "back_acc", "zIndex": 5, "label": "Sayap / Belakang" },
+    { "slot": "hair_back", "zIndex": 8, "label": "Rambut Belakang (Auto)" },
+    { "slot": "base", "zIndex": 10, "label": "Warna Kulit" },
+    { "slot": "expression", "zIndex": 20, "label": "Ekspresi" },
+    { "slot": "bottom", "zIndex": 30, "label": "Celana / Rok" },
+    { "slot": "shoes", "zIndex": 35, "label": "Sepatu" },
+    { "slot": "top", "zIndex": 40, "label": "Baju / Outer" },
+    { "slot": "hair", "zIndex": 50, "label": "Rambut / Hijab" },
+    { "slot": "glasses", "zIndex": 60, "label": "Kacamata" },
+    { "slot": "head_acc", "zIndex": 70, "label": "Topi / Halo / Mahkota" }
+  ],
+  "defaultPresets": {
+    "him": {
+      "base": "skin-warm",
+      "expression": "happy",
+      "bottom": "wide-trousers-black",
+      "shoes": "sneakers-panda",
+      "top": "cream-jacket-black-tee",
+      "hair": "hair-curtain-dark",
+      "glasses": "glasses-round-black",
+      "head_acc": null,
+      "back_acc": null
+    },
+    "her": {
+      "base": "skin-fair",
+      "expression": "happy-lash",
+      "bottom": "midi-skirt-dark",
+      "shoes": "mary-janes-black",
+      "top": "red-white-stripe",
+      "hair": "hijab-white-flower",
+      "glasses": null,
+      "head_acc": null,
+      "back_acc": null
+    }
+  },
+  "items": [
+    { "id": "skin-fair", "name": "Kulit Cerah", "slot": "base", "gender": "unisex", "src": "/mascot/wardrobe/base/skin-fair.png", "unlockType": "free" },
+    { "id": "skin-warm", "name": "Kulit Hangat", "slot": "base", "gender": "unisex", "src": "/mascot/wardrobe/base/skin-warm.png", "unlockType": "free" },
+    { "id": "skin-tan", "name": "Kulit Sawo Matang", "slot": "base", "gender": "unisex", "src": "/mascot/wardrobe/base/skin-tan.png", "unlockType": "free" },
+
+    { "id": "happy", "name": "Happy", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/happy.png", "unlockType": "free" },
+    { "id": "happy-lash", "name": "Happy Manis", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/happy-lash.png", "unlockType": "free" },
+    { "id": "love", "name": "Jatuh Cinta", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/love.png", "unlockType": "free" },
+    { "id": "kangen", "name": "Kangen", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/kangen.png", "unlockType": "free" },
+    { "id": "laugh", "name": "Ketawa", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/laugh.png", "unlockType": "free" },
+    { "id": "shy", "name": "Malu-malu", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/shy.png", "unlockType": "free" },
+    { "id": "angry", "name": "Ngambek Gemes", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/angry.png", "unlockType": "free" },
+    { "id": "wink", "name": "Wink", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/wink.png", "unlockType": "free" },
+    { "id": "kiss", "name": "Muah", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/kiss.png", "unlockType": "free" },
+    { "id": "excited", "name": "Semangat", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/excited.png", "unlockType": "free" },
+    { "id": "sleepy", "name": "Ngantuk", "slot": "expression", "gender": "unisex", "src": "/mascot/wardrobe/expressions/sleepy.png", "unlockType": "free" },
+
+    { "id": "wide-trousers-black", "name": "Celana Lebar Hitam", "slot": "bottom", "gender": "unisex", "src": "/mascot/wardrobe/bottoms/wide-trousers-black.png", "unlockType": "free" },
+    { "id": "baggy-jeans-blue", "name": "Baggy Jeans Biru", "slot": "bottom", "gender": "unisex", "src": "/mascot/wardrobe/bottoms/baggy-jeans-blue.png", "unlockType": "free" },
+    { "id": "baggy-jeans-charcoal", "name": "Baggy Jeans Charcoal", "slot": "bottom", "gender": "unisex", "src": "/mascot/wardrobe/bottoms/baggy-jeans-charcoal.png", "unlockType": "free" },
+    { "id": "midi-skirt-dark", "name": "Rok Midi Gelap", "slot": "bottom", "gender": "her", "src": "/mascot/wardrobe/bottoms/midi-skirt-dark.png", "unlockType": "free" },
+    { "id": "wide-trousers-cream", "name": "Celana Lebar Krem", "slot": "bottom", "gender": "unisex", "src": "/mascot/wardrobe/bottoms/wide-trousers-cream.png", "unlockType": "coins", "priceCoins": 80 },
+    { "id": "mini-skirt-white", "name": "Rok Mini Putih", "slot": "bottom", "gender": "her", "src": "/mascot/wardrobe/bottoms/mini-skirt-white.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "mini-skirt-denim", "name": "Rok Mini Denim", "slot": "bottom", "gender": "her", "src": "/mascot/wardrobe/bottoms/mini-skirt-denim.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "cargo-pants-denim", "name": "Cargo Pants Denim", "slot": "bottom", "gender": "unisex", "src": "/mascot/wardrobe/bottoms/cargo-pants-denim.png", "unlockType": "coins", "priceCoins": 120 },
+
+    { "id": "sneakers-panda", "name": "Sneakers Panda", "slot": "shoes", "gender": "unisex", "src": "/mascot/wardrobe/shoes/sneakers-panda.png", "unlockType": "free" },
+    { "id": "sneakers-white", "name": "Sneakers Putih", "slot": "shoes", "gender": "unisex", "src": "/mascot/wardrobe/shoes/sneakers-white.png", "unlockType": "free" },
+    { "id": "mary-janes-black", "name": "Mary Janes Hitam", "slot": "shoes", "gender": "her", "src": "/mascot/wardrobe/shoes/mary-janes-black.png", "unlockType": "free" },
+    { "id": "loafers-cream", "name": "Loafers Krem", "slot": "shoes", "gender": "unisex", "src": "/mascot/wardrobe/shoes/loafers-cream.png", "unlockType": "coins", "priceCoins": 90 },
+    { "id": "boots-brown", "name": "Boots Mocha", "slot": "shoes", "gender": "unisex", "src": "/mascot/wardrobe/shoes/boots-brown.png", "unlockType": "coins", "priceCoins": 140 },
+
+    { "id": "cream-jacket-black-tee", "name": "Jaket Krem & Kaos Hitam", "slot": "top", "gender": "him", "src": "/mascot/wardrobe/tops/cream-jacket-black-tee.png", "unlockType": "free" },
+    { "id": "red-white-stripe", "name": "Kaos Garis Merah Putih", "slot": "top", "gender": "her", "src": "/mascot/wardrobe/tops/red-white-stripe.png", "unlockType": "free" },
+    { "id": "grey-knit-sweater", "name": "Sweater Rajut Abu", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/grey-knit-sweater.png", "unlockType": "free" },
+    { "id": "cream-henley", "name": "Henley Krem", "slot": "top", "gender": "him", "src": "/mascot/wardrobe/tops/cream-henley.png", "unlockType": "coins", "priceCoins": 80 },
+    { "id": "brown-knit-cardigan", "name": "Cardigan Rajut Coklat", "slot": "top", "gender": "her", "src": "/mascot/wardrobe/tops/brown-knit-cardigan.png", "unlockType": "coins", "priceCoins": 90 },
+    { "id": "skyblue-shirt", "name": "Kemeja Biru Langit", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/skyblue-shirt.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "navy-stripe-sweater", "name": "Sweater Garis Navy", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/navy-stripe-sweater.png", "unlockType": "coins", "priceCoins": 110 },
+    { "id": "plaid-flannel-overshirt", "name": "Flanel Kotak Hijau", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/plaid-flannel-overshirt.png", "unlockType": "coins", "priceCoins": 120 },
+    { "id": "cream-puff-blouse", "name": "Blouse Puff Krem", "slot": "top", "gender": "her", "src": "/mascot/wardrobe/tops/cream-puff-blouse.png", "unlockType": "coins", "priceCoins": 120 },
+    { "id": "black-zip-hoodie", "name": "Zip Hoodie Hitam", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/black-zip-hoodie.png", "unlockType": "coins", "priceCoins": 130 },
+    { "id": "softboy-cardigan-tie", "name": "Soft Boy Cardigan & Dasi", "slot": "top", "gender": "him", "src": "/mascot/wardrobe/tops/softboy-cardigan-tie.png", "unlockType": "coins", "priceCoins": 150 },
+    { "id": "brown-hoodie-tie", "name": "Hoodie Coklat & Dasi", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/brown-hoodie-tie.png", "unlockType": "coins", "priceCoins": 160 },
+    { "id": "olive-varsity-jacket", "name": "Varsity Jacket Olive", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/olive-varsity-jacket.png", "unlockType": "coins", "priceCoins": 180 },
+    { "id": "lily-pastel-cardigan", "name": "Cardigan Soft Pink Lily", "slot": "top", "gender": "unisex", "src": "/mascot/wardrobe/tops/lily-pastel-cardigan.png", "unlockType": "milestone", "milestoneDays": 30, "badge": "Limited • 1 Bulan" },
+
+    { "id": "hair-curtain-dark", "name": "Curtain Bangs Hitam", "slot": "hair", "gender": "him", "src": "/mascot/wardrobe/hair/hair-curtain-dark.png", "unlockType": "free" },
+    { "id": "hijab-white-flower", "name": "Hijab Putih Jepit Bunga", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hijab-white-flower.png", "unlockType": "free" },
+    { "id": "hair-long-layered-dark", "name": "Rambut Panjang Layered", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hair-long-layered-dark.png", "backSrc": "/mascot/wardrobe/hair/hair-long-layered-dark-back.png", "unlockType": "free" },
+    { "id": "hair-twoblock-short", "name": "Two-Block Pendek", "slot": "hair", "gender": "him", "src": "/mascot/wardrobe/hair/hair-twoblock-short.png", "unlockType": "coins", "priceCoins": 80 },
+    { "id": "hijab-black-chic", "name": "Hijab Hitam Chic", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hijab-black-chic.png", "unlockType": "coins", "priceCoins": 80 },
+    { "id": "hair-comma-brown", "name": "Comma Hair Coklat", "slot": "hair", "gender": "him", "src": "/mascot/wardrobe/hair/hair-comma-brown.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "hijab-mocha-pashmina", "name": "Pashmina Mocha", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hijab-mocha-pashmina.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "hair-high-bun-dark", "name": "High Bun (Cepol) Poni", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hair-high-bun-dark.png", "unlockType": "coins", "priceCoins": 110 },
+    { "id": "hair-wolfcut-black", "name": "Wolf Cut Hitam", "slot": "hair", "gender": "unisex", "src": "/mascot/wardrobe/hair/hair-wolfcut-black.png", "backSrc": "/mascot/wardrobe/hair/hair-wolfcut-black-back.png", "unlockType": "coins", "priceCoins": 120 },
+    { "id": "hijab-pink-lily", "name": "Hijab Soft Pink Lily", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hijab-pink-lily.png", "unlockType": "coins", "priceCoins": 120 },
+    { "id": "hair-wavy-brown", "name": "Long Wavy Coklat", "slot": "hair", "gender": "her", "src": "/mascot/wardrobe/hair/hair-wavy-brown.png", "backSrc": "/mascot/wardrobe/hair/hair-wavy-brown-back.png", "unlockType": "coins", "priceCoins": 130 },
+
+    { "id": "glasses-round-black", "name": "Kacamata Bulat Hitam", "slot": "glasses", "gender": "unisex", "src": "/mascot/wardrobe/accessories/glasses-round-black.png", "unlockType": "free" },
+    { "id": "glasses-gold-thin", "name": "Kacamata Tipis Emas", "slot": "glasses", "gender": "unisex", "src": "/mascot/wardrobe/accessories/glasses-gold-thin.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "sunglasses-cool", "name": "Kacamata Hitam Kece", "slot": "glasses", "gender": "unisex", "src": "/mascot/wardrobe/accessories/sunglasses-cool.png", "unlockType": "coins", "priceCoins": 150 },
+
+    { "id": "cap-navy", "name": "Topi Baseball Navy", "slot": "head_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/cap-navy.png", "unlockType": "coins", "priceCoins": 100 },
+    { "id": "beret-cream", "name": "Topi Baret Krem", "slot": "head_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/beret-cream.png", "unlockType": "coins", "priceCoins": 130 },
+    { "id": "lily-crown", "name": "Mahkota Bunga Lily Pink", "slot": "head_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/lily-crown.png", "unlockType": "milestone", "milestoneDays": 100, "badge": "Limited • 100 Hari" },
+    { "id": "halo-gold", "name": "Ring Halo Emas", "slot": "head_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/halo-gold.png", "unlockType": "milestone", "milestoneDays": 365, "badge": "Limited • 1 Tahun" },
+    { "id": "couple-crown-gold", "name": "Mahkota Couple Emas", "slot": "head_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/couple-crown-gold.png", "unlockType": "milestone", "milestoneDays": 730, "badge": "Limited • 2 Tahun" },
+
+    { "id": "wings-angel-white", "name": "Sayap Malaikat Putih", "slot": "back_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/wings-angel-white.png", "unlockType": "milestone", "milestoneDays": 180, "badge": "Limited • 6 Bulan" },
+    { "id": "wings-lily-pink", "name": "Sayap Peri Pink Lily", "slot": "back_acc", "gender": "unisex", "src": "/mascot/wardrobe/accessories/wings-lily-pink.png", "unlockType": "coins", "priceCoins": 500, "badge": "Rare Shop" }
+  ]
+}

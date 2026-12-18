@@ -24,8 +24,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { pin?: string };
+    const body = (await request.json()) as { pin?: string; confirmPin?: string };
     const pin = (body.pin || "").trim();
+    const confirmPin = (body.confirmPin || "").trim();
+
+    if (!/^\d{6}$/.test(pin)) {
+      return NextResponse.json(
+        { error: "PIN wajib terdiri dari 6 digit angka." },
+        { status: 400 }
+      );
+    }
+    if (confirmPin !== pin) {
+      return NextResponse.json(
+        { error: "Konfirmasi PIN belum cocok. Ulangi PIN yang sama ya." },
+        { status: 400 }
+      );
+    }
 
     let partnerSlot: PartnerKey = "partner_a";
     const approvedUser = await getApprovedUserByEmail(email);

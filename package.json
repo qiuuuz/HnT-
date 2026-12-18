@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "build": "next build",
     "start": "next start",
+    "db:setup": "node scripts/setup-mysql.mjs",
     "lint": "next lint",
     "test": "vitest run"
   },

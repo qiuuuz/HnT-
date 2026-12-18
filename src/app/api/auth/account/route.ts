@@ -157,9 +157,12 @@ export async function POST(request: Request) {
 
     await clearLoginAttempts(ipHash);
 
-    // Approved user -> PIN screen (/login); new user -> Profil (/profil)
+    // If user already has a PIN -> PIN unlock screen (/login).
+    // If user has NOT created a PIN yet -> dedicated 2-step PIN creation (/buat-pin).
     const approvedUser = await getApprovedUserByEmail(email);
-    const redirectTo = approvedUser ? "/login" : "/profil";
+    const localAcc = accounts.get(email);
+    const hasPin = Boolean(approvedUser?.has_pin || localAcc?.pinHash);
+    const redirectTo = hasPin ? "/login" : "/buat-pin";
 
     const token = createDeviceToken(email);
     const response = NextResponse.json({

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSessionPartner } from "@/lib/auth";
+import { getDeviceEmail, getSessionPartner } from "@/lib/auth";
+import { getAccountsStore } from "@/lib/account-store";
 import { getOtherPartnerKey, getPartnerProfile } from "@/lib/env";
 import type { MutualDeleteAction } from "@/lib/mutual-delete";
 import { sendPushToPartner } from "@/lib/push";
@@ -24,26 +25,32 @@ export async function POST(
       return NextResponse.json({ error: "Aksi tidak valid." }, { status: 400 });
     }
 
-    const result = await handleFolderDeleteAction(id, partnerKey, action);
+    const deviceEmail = await getDeviceEmail();
+    const acc = deviceEmail ? getAccountsStore().get(deviceEmail) : null;
+    const isSolo = Boolean(acc && (!acc.pairId || !acc.partnerEmail));
+
+    const result = await handleFolderDeleteAction(id, partnerKey, action, { isSolo });
     const self = getPartnerProfile(partnerKey);
     const otherKey = getOtherPartnerKey(partnerKey);
 
     await publishRealtimeEvent("gallery_changed", { folderId: id, action });
 
-    if (action === "request") {
-      await sendPushToPartner(otherKey, {
-        title: `Permintaan hapus folder 🥺`,
-        body: `${self.name} minta persetujuanmu untuk menghapus folder "${result.folderName}".`,
-        url: "/galeri",
-        tag: `hnt-delete-folder-${id}`,
-      });
-    } else if (action === "reject") {
-      await sendPushToPartner(otherKey, {
-        title: `Folder "${result.folderName}" tetap disimpan 🌸`,
-        body: `${self.name} memilih untuk menyimpan folder ini.`,
-        url: "/galeri",
-        tag: `hnt-keep-folder-${id}`,
-      });
+    if (!isSolo) {
+      if (action === "request") {
+        await sendPushToPartner(otherKey, {
+          title: `Permintaan hapus folder 🥺`,
+          body: `${self.name} minta persetujuanmu untuk menghapus folder "${result.folderName}".`,
+          url: "/galeri",
+          tag: `hnt-delete-folder-${id}`,
+        });
+      } else if (action === "reject") {
+        await sendPushToPartner(otherKey, {
+          title: `Folder "${result.folderName}" tetap disimpan 🌸`,
+          body: `${self.name} memilih untuk menyimpan folder ini.`,
+          url: "/galeri",
+          tag: `hnt-keep-folder-${id}`,
+        });
+      }
     }
 
     return NextResponse.json({ ok: true, ...result });

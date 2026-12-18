@@ -284,3 +284,65 @@ export function getSessionCookieOptions() {
     maxAge: SESSION_TTL_SECONDS,
   };
 }
+
+export const OAUTH_STATE_COOKIE_NAME = "hnt_oauth_state";
+export const OAUTH_PENDING_COOKIE_NAME = "hnt_oauth_pending";
+const OAUTH_PENDING_TTL_SECONDS = 60 * 15; // 15 minutes to finish permanent gender selection
+
+export interface OAuthPendingProfile {
+  email: string;
+  name: string;
+}
+
+export function createOAuthPendingToken(
+  profile: OAuthPendingProfile,
+  nowMs = Date.now()
+): string {
+  const cfg = getAppConfig();
+  const payload = {
+    email: profile.email.trim().toLowerCase(),
+    name: profile.name.trim().slice(0, 60),
+    exp: Math.floor(nowMs / 1000) + OAUTH_PENDING_TTL_SECONDS,
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sig = signPayload(payloadB64, cfg.sessionSecret);
+  return `${payloadB64}.${sig}`;
+}
+
+export function verifyOAuthPendingToken(
+  token: string | undefined | null,
+  nowMs = Date.now()
+): OAuthPendingProfile | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  const cfg = getAppConfig();
+  if (!safeEqual(sig, signPayload(payloadB64, cfg.sessionSecret))) return null;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payloadB64, "base64url").toString("utf8")
+    ) as { email?: string; name?: string; exp?: number };
+    if (!parsed.email || !parsed.email.includes("@")) return null;
+    if (typeof parsed.exp !== "number" || parsed.exp < Math.floor(nowMs / 1000)) {
+      return null;
+    }
+    return {
+      email: parsed.email,
+      name: parsed.name || parsed.email.split("@")[0],
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getOAuthPendingCookieOptions() {
+  return {
+    name: OAUTH_PENDING_COOKIE_NAME,
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: OAUTH_PENDING_TTL_SECONDS,
+  };
+}

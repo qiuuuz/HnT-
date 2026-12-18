@@ -60,6 +60,7 @@ export default function UserProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [pinInput, setPinInput] = useState("");
+  const [pinConfirmInput, setPinConfirmInput] = useState("");
 
   // Pair Hash & Start Date states
   const [pairMode, setPairMode] = useState<"create" | "redeem">("create");
@@ -84,6 +85,10 @@ export default function UserProfilePage() {
       }
       if (profileRes.ok) {
         const data = (await profileRes.json()) as ProfileData;
+        if (!data.hasPin) {
+          router.replace("/buat-pin");
+          return;
+        }
         setProfile(data);
         setNameInput(data.name || "");
         if (data.relationshipStartDate) {
@@ -190,8 +195,12 @@ export default function UserProfilePage() {
 
   async function handleSavePin(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^\d{4,6}$/.test(pinInput.trim())) {
-      setError("PIN harus berupa 4 sampai 6 digit angka.");
+    if (!/^\d{6}$/.test(pinInput.trim())) {
+      setError("PIN wajib terdiri dari 6 digit angka.");
+      return;
+    }
+    if (pinConfirmInput.trim() !== pinInput.trim()) {
+      setError("Konfirmasi PIN belum cocok. Ulangi PIN yang sama ya.");
       return;
     }
     setBusy(true);
@@ -201,7 +210,10 @@ export default function UserProfilePage() {
       const res = await fetch("/api/auth/pin-setup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pinInput.trim() }),
+        body: JSON.stringify({
+          pin: pinInput.trim(),
+          confirmPin: pinConfirmInput.trim(),
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -209,13 +221,11 @@ export default function UserProfilePage() {
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        setError(
-          data.error ||
-            "Pastikan akunmu sudah terhubung dengan pasangan sebelum mengaktifkan PIN."
-        );
+        setError(data.error || "Gagal menyimpan PIN.");
         return;
       }
       setPinInput("");
+      setPinConfirmInput("");
       if (!profile?.hasActiveSession) {
         router.replace(data.redirectTo || "/");
         router.refresh();
@@ -342,28 +352,28 @@ export default function UserProfilePage() {
   return (
     <div className="min-h-dvh bg-[#FAF9F6] px-4 pb-16 pt-5 text-[#111111] sm:px-6">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* Clean Floating Top Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#eae7e1] bg-white/95 px-4 py-3 shadow-[0_8px_24px_rgba(17,17,17,0.05)] backdrop-blur-md">
+        {/* Clean Floating Capsule Top Header */}
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-[#efeae4] bg-white/95 px-5 py-2.5 shadow-[0_12px_32px_rgba(24,22,23,0.055)] backdrop-blur-md">
           <Link href={profile.hasActiveSession ? "/" : "/login"}>
-            <BrandLogo compact title="Profil & Wardrobe" />
+            <BrandLogo compact title="Profil & Pengaturan" />
           </Link>
 
           <div className="flex items-center gap-2">
             {profile.hasActiveSession ? (
               <Link
                 href="/"
-                className="clay-btn-stone inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Kembali ke Beranda
+                Beranda
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="clay-btn-stone inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                className="pill-lily inline-flex items-center gap-1.5 px-4 py-2 text-xs"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                Layar PIN
+                Masukkan PIN
               </Link>
             )}
           </div>
@@ -375,7 +385,7 @@ export default function UserProfilePage() {
             <div>
               <p className="font-display text-sm font-bold text-[#111111]">
                 {!profile.hasPin
-                  ? "Langkah Terakhir: Buat PIN 4–6 Digit untuk Langsung Masuk"
+                  ? "Langkah Terakhir: Buat PIN 6 Digit untuk Langsung Masuk"
                   : profile.paired
                     ? `Siap Masuk ke Ruang ${profile.name} & ${profile.partnerName}`
                     : `Siap Masuk ke Ruang Pribadi ${profile.name} (Mode Solo)`}
@@ -656,29 +666,43 @@ export default function UserProfilePage() {
                       {profile.hasPin ? "Ubah PIN Pribadi" : "Buat PIN Pribadi"}
                     </h2>
                     <p className="mt-1 text-xs text-[#5c5954]">
-                      PIN 4–6 digit hanya untuk membuka perangkatmu sendiri saat membuka Web/PWA.
+                      PIN wajib 6 digit angka untuk membuka perangkatmu sendiri saat membuka Web/PWA.
                     </p>
                     <form
                       onSubmit={handleSavePin}
-                      className="mt-4 flex max-w-md gap-2"
+                      className="mt-4 max-w-md space-y-3"
                     >
                       <input
                         type="password"
                         inputMode="numeric"
+                        minLength={6}
                         maxLength={6}
-                        placeholder="4–6 digit PIN"
+                        required
+                        placeholder="PIN baru (wajib 6 digit angka)"
                         value={pinInput}
                         onChange={(e) =>
                           setPinInput(e.target.value.replace(/\D/g, ""))
                         }
-                        className="font-mono-code flex-1 rounded-xl border border-[#e5e2dc] bg-[#faf9f6] px-4 py-2.5 text-sm tracking-widest text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none"
+                        className="font-mono-code w-full rounded-2xl border border-[#e8e3dd] bg-[#faf8f6] px-4 py-2.5 text-sm tracking-widest text-[#181617] focus:border-[#181617] focus:bg-white focus:outline-none"
+                      />
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        placeholder="Ulangi PIN baru untuk konfirmasi"
+                        value={pinConfirmInput}
+                        onChange={(e) =>
+                          setPinConfirmInput(e.target.value.replace(/\D/g, ""))
+                        }
+                        className="font-mono-code w-full rounded-2xl border border-[#e8e3dd] bg-[#faf8f6] px-4 py-2.5 text-sm tracking-widest text-[#181617] focus:border-[#181617] focus:bg-white focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={busy}
-                        className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs"
+                        className="pill-lily inline-flex items-center gap-1.5 px-5 py-2.5 text-xs"
                       >
-                        Simpan PIN
+                        Simpan PIN Baru
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </form>

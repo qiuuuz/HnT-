@@ -15,13 +15,13 @@ interface DemoDevState {
   auditLogs: AuditLogRecord[];
 }
 
-const globalForDev = globalThis as unknown as { __hntDevState?: DemoDevState };
+const globalForDev = globalThis as unknown as { __hntDevStateV4?: DemoDevState };
 
 function getDemoDevState(): DemoDevState {
-  if (!globalForDev.__hntDevState) {
+  if (!globalForDev.__hntDevStateV4) {
     const now = new Date().toISOString();
     const hntSpaceId = "space-hnt-default";
-    globalForDev.__hntDevState = {
+    globalForDev.__hntDevStateV4 = {
       spaces: [
         {
           id: hntSpaceId,
@@ -41,7 +41,7 @@ function getDemoDevState(): DemoDevState {
           mascot_preset: "him",
           custom_mascot_url: null,
           has_pin: true,
-          pin_hash: hashUserPin("1234"),
+          pin_hash: hashUserPin("123456"),
           status: "approved",
           created_at: now,
         },
@@ -54,7 +54,7 @@ function getDemoDevState(): DemoDevState {
           mascot_preset: "her",
           custom_mascot_url: null,
           has_pin: true,
-          pin_hash: hashUserPin("5678"),
+          pin_hash: hashUserPin("654321"),
           status: "approved",
           created_at: now,
         },
@@ -72,7 +72,7 @@ function getDemoDevState(): DemoDevState {
       ],
     };
   }
-  return globalForDev.__hntDevState;
+  return globalForDev.__hntDevStateV4;
 }
 
 export function maskEmailForPrivacy(email: string): string {
@@ -727,8 +727,8 @@ export async function getApprovedUserByEmail(email: string): Promise<
 
 export async function setUserOwnPin(email: string, pin: string): Promise<void> {
   const cleaned = pin.trim();
-  if (!/^\d{4,6}$/.test(cleaned)) {
-    throw new Error("PIN harus 4 sampai 6 digit angka.");
+  if (!/^\d{6}$/.test(cleaned)) {
+    throw new Error("PIN wajib terdiri dari 6 digit angka.");
   }
 
   const normalized = email.trim().toLowerCase();

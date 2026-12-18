@@ -42,7 +42,7 @@ export interface QrisOrderRecord {
 }
 
 const globalForAccountStore = globalThis as unknown as {
-  __hntAccountsV3?: Map<string, LocalAccountRecord>;
+  __hntAccountsV4?: Map<string, LocalAccountRecord>;
   __hntQrisOrdersV3?: Map<string, QrisOrderRecord>;
   __hntPairStartDates?: Map<string, string>;
 };
@@ -87,7 +87,7 @@ export function setStartDateForPair(
 }
 
 export function getAccountsStore(): Map<string, LocalAccountRecord> {
-  if (!globalForAccountStore.__hntAccountsV3) {
+  if (!globalForAccountStore.__hntAccountsV4) {
     const map = new Map<string, LocalAccountRecord>();
     const now = new Date().toISOString();
     map.set("fikryalhaqqi@gmail.com", {
@@ -95,7 +95,7 @@ export function getAccountsStore(): Map<string, LocalAccountRecord> {
       name: "Fikry",
       gender: "male",
       passwordHash: hashUserPin("hnt12345"),
-      pinHash: hashUserPin("1234"),
+      pinHash: hashUserPin("123456"),
       provider: "google",
       pairId: "pair-hnt-default",
       partnerEmail: "taniaandarissyakilah@gmail.com",
@@ -110,7 +110,7 @@ export function getAccountsStore(): Map<string, LocalAccountRecord> {
       name: "Tania",
       gender: "female",
       passwordHash: hashUserPin("hnt56789"),
-      pinHash: hashUserPin("5678"),
+      pinHash: hashUserPin("654321"),
       provider: "google",
       pairId: "pair-hnt-default",
       partnerEmail: "fikryalhaqqi@gmail.com",
@@ -120,9 +120,9 @@ export function getAccountsStore(): Map<string, LocalAccountRecord> {
       selfMascotUrl: "/mascot/her/01-happy.png?v=2",
       createdAt: now,
     });
-    globalForAccountStore.__hntAccountsV3 = map;
+    globalForAccountStore.__hntAccountsV4 = map;
   }
-  return globalForAccountStore.__hntAccountsV3;
+  return globalForAccountStore.__hntAccountsV4;
 }
 
 export function getQrisOrdersStore(): Map<string, QrisOrderRecord> {
@@ -262,8 +262,8 @@ export function setAccountPinHash(
   pin: string
 ): { ok: true; account: LocalAccountRecord } | { ok: false; error: string } {
   const cleaned = pin.trim();
-  if (!/^\d{4,6}$/.test(cleaned)) {
-    return { ok: false, error: "PIN harus berupa 4 sampai 6 digit angka." };
+  if (!/^\d{6}$/.test(cleaned)) {
+    return { ok: false, error: "PIN wajib terdiri dari 6 digit angka." };
   }
   const acc = getOrCreateAccount(email);
   acc.pinHash = hashUserPin(cleaned);

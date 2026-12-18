@@ -54,9 +54,9 @@ export async function POST(request: Request) {
 
     const body = (await request.json()) as { pin?: string };
     const pin = typeof body.pin === "string" ? body.pin.trim() : "";
-    if (!/^\d{4,6}$/.test(pin)) {
+    if (!/^\d{6}$/.test(pin)) {
       return NextResponse.json(
-        { error: "PIN harus berupa 4 sampai 6 digit angka." },
+        { error: "PIN wajib terdiri dari 6 digit angka." },
         { status: 400 }
       );
     }

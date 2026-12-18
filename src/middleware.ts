@@ -21,8 +21,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Profile & legacy onboarding require an authenticated account device cookie
-  if (pathname === "/profil" || pathname === "/onboarding") {
+  // Profile, PIN setup, & legacy onboarding require an authenticated account device cookie
+  if (
+    pathname === "/profil" ||
+    pathname === "/buat-pin" ||
+    pathname === "/onboarding"
+  ) {
     const deviceCookie = request.cookies.get("hnt_google_device")?.value;
     if (!looksLikeSignedToken(deviceCookie)) {
       const daftarUrl = new URL("/daftar?tab=login", request.url);

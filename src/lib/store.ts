@@ -582,8 +582,11 @@ export async function createFolder(
 export async function handleFolderDeleteAction(
   folderId: string,
   actor: PartnerKey,
-  action: MutualDeleteAction
+  action: MutualDeleteAction,
+  options?: { isSolo?: boolean }
 ): Promise<{ deleted: boolean; folderName: string }> {
+  const effectiveAction: MutualDeleteAction =
+    options?.isSolo && action === "request" ? "approve" : action;
   const pool = getMysqlPool();
   if (pool) {
     const [rows] = await pool.query<RowDataPacket[]>(
@@ -602,17 +605,19 @@ export async function handleFolderDeleteAction(
         : null,
       created_at: new Date(f.created_at).toISOString(),
     };
-    const check = evaluateMutualDelete(folder, actor, action);
-    if (!check.allowed) throw new Error(check.reason);
+    if (!options?.isSolo) {
+      const check = evaluateMutualDelete(folder, actor, effectiveAction);
+      if (!check.allowed) throw new Error(check.reason);
+    }
 
-    if (action === "request") {
+    if (effectiveAction === "request") {
       await pool.query(
         "UPDATE folders SET delete_requested_by = ?, delete_requested_at = NOW() WHERE id = ?",
         [actor, folderId]
       );
       return { deleted: false, folderName: folder.name };
     }
-    if (action === "cancel" || action === "reject") {
+    if (effectiveAction === "cancel" || effectiveAction === "reject") {
       await pool.query(
         "UPDATE folders SET delete_requested_by = NULL, delete_requested_at = NULL WHERE id = ?",
         [folderId]
@@ -630,20 +635,22 @@ export async function handleFolderDeleteAction(
     const folder = state.folders.find((f) => f.id === folderId);
     if (!folder) throw new Error("Folder tidak ditemukan.");
 
-    const check = evaluateMutualDelete(folder, actor, action);
-    if (!check.allowed) throw new Error(check.reason);
+    if (!options?.isSolo) {
+      const check = evaluateMutualDelete(folder, actor, effectiveAction);
+      if (!check.allowed) throw new Error(check.reason);
+    }
 
-    if (action === "request") {
+    if (effectiveAction === "request") {
       folder.delete_requested_by = actor;
       folder.delete_requested_at = new Date().toISOString();
       return { deleted: false, folderName: folder.name };
     }
-    if (action === "cancel" || action === "reject") {
+    if (effectiveAction === "cancel" || effectiveAction === "reject") {
       folder.delete_requested_by = null;
       folder.delete_requested_at = null;
       return { deleted: false, folderName: folder.name };
     }
-    // approve
+    // approve / solo delete
     state.photos = state.photos.filter((p) => p.folder_id !== folderId);
     state.folders = state.folders.filter((f) => f.id !== folderId);
     return { deleted: true, folderName: folder.name };
@@ -657,10 +664,12 @@ export async function handleFolderDeleteAction(
 
   if (!folder) throw new Error("Folder tidak ditemukan.");
 
-  const check = evaluateMutualDelete(folder as FolderItem, actor, action);
-  if (!check.allowed) throw new Error(check.reason);
+  if (!options?.isSolo) {
+    const check = evaluateMutualDelete(folder as FolderItem, actor, effectiveAction);
+    if (!check.allowed) throw new Error(check.reason);
+  }
 
-  if (action === "request") {
+  if (effectiveAction === "request") {
     const { error } = await admin
       .from("folders")
       .update({
@@ -672,7 +681,7 @@ export async function handleFolderDeleteAction(
     return { deleted: false, folderName: folder.name };
   }
 
-  if (action === "cancel" || action === "reject") {
+  if (effectiveAction === "cancel" || effectiveAction === "reject") {
     const { error } = await admin
       .from("folders")
       .update({ delete_requested_by: null, delete_requested_at: null })
@@ -801,8 +810,11 @@ export async function uploadPhoto(input: {
 export async function handlePhotoDeleteAction(
   photoId: string,
   actor: PartnerKey,
-  action: MutualDeleteAction
+  action: MutualDeleteAction,
+  options?: { isSolo?: boolean }
 ): Promise<{ deleted: boolean; caption: string }> {
+  const effectiveAction: MutualDeleteAction =
+    options?.isSolo && action === "request" ? "approve" : action;
   const pool = getMysqlPool();
   if (pool) {
     const [rows] = await pool.query<RowDataPacket[]>(
@@ -825,17 +837,19 @@ export async function handlePhotoDeleteAction(
         : null,
       created_at: new Date(p.created_at).toISOString(),
     };
-    const check = evaluateMutualDelete(photo, actor, action);
-    if (!check.allowed) throw new Error(check.reason);
+    if (!options?.isSolo) {
+      const check = evaluateMutualDelete(photo, actor, effectiveAction);
+      if (!check.allowed) throw new Error(check.reason);
+    }
 
-    if (action === "request") {
+    if (effectiveAction === "request") {
       await pool.query(
         "UPDATE photos SET delete_requested_by = ?, delete_requested_at = NOW() WHERE id = ?",
         [actor, photoId]
       );
       return { deleted: false, caption: photo.caption };
     }
-    if (action === "cancel" || action === "reject") {
+    if (effectiveAction === "cancel" || effectiveAction === "reject") {
       await pool.query(
         "UPDATE photos SET delete_requested_by = NULL, delete_requested_at = NULL WHERE id = ?",
         [photoId]
@@ -858,15 +872,17 @@ export async function handlePhotoDeleteAction(
     const photo = state.photos.find((p) => p.id === photoId);
     if (!photo) throw new Error("Foto tidak ditemukan.");
 
-    const check = evaluateMutualDelete(photo, actor, action);
-    if (!check.allowed) throw new Error(check.reason);
+    if (!options?.isSolo) {
+      const check = evaluateMutualDelete(photo, actor, effectiveAction);
+      if (!check.allowed) throw new Error(check.reason);
+    }
 
-    if (action === "request") {
+    if (effectiveAction === "request") {
       photo.delete_requested_by = actor;
       photo.delete_requested_at = new Date().toISOString();
       return { deleted: false, caption: photo.caption || "foto kenangan" };
     }
-    if (action === "cancel" || action === "reject") {
+    if (effectiveAction === "cancel" || effectiveAction === "reject") {
       photo.delete_requested_by = null;
       photo.delete_requested_at = null;
       return { deleted: false, caption: photo.caption || "foto kenangan" };
@@ -883,10 +899,12 @@ export async function handlePhotoDeleteAction(
 
   if (!photo) throw new Error("Foto tidak ditemukan.");
 
-  const check = evaluateMutualDelete(photo as PhotoItem, actor, action);
-  if (!check.allowed) throw new Error(check.reason);
+  if (!options?.isSolo) {
+    const check = evaluateMutualDelete(photo as PhotoItem, actor, effectiveAction);
+    if (!check.allowed) throw new Error(check.reason);
+  }
 
-  if (action === "request") {
+  if (effectiveAction === "request") {
     const { error } = await admin
       .from("photos")
       .update({
@@ -898,7 +916,7 @@ export async function handlePhotoDeleteAction(
     return { deleted: false, caption: photo.caption || "foto kenangan" };
   }
 
-  if (action === "cancel" || action === "reject") {
+  if (effectiveAction === "cancel" || effectiveAction === "reject") {
     const { error } = await admin
       .from("photos")
       .update({ delete_requested_by: null, delete_requested_at: null })

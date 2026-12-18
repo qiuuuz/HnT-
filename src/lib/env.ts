@@ -1,4 +1,3 @@
-import { isMysqlConfigured } from "@/lib/mysql";
 import type { MascotRole, PartnerKey, PartnerProfile } from "@/types";
 
 export interface AppConfig {
@@ -79,7 +78,9 @@ export function getPartnerProfile(partnerKey: PartnerKey): PartnerProfile {
     partnerName: other.name,
     partnerRole: other.role,
     startDate: cfg.startDate,
-    isDemoMode: !cfg.isSupabaseConfigured && !isMysqlConfigured(),
+    isDemoMode:
+      !cfg.isSupabaseConfigured &&
+      !(process.env.MYSQL_HOST?.trim() && process.env.MYSQL_DATABASE?.trim()),
   };
 }
 

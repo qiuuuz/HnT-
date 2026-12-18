@@ -47,8 +47,8 @@ describe("Modular Avatar Wardrobe & Milestone Shop", () => {
     const shoesJump = jumpLayers.find((l) => l.slot === "shoes");
     const haloJump = jumpLayers.find((l) => l.slot === "head_acc");
     expect(shoesJump?.src).toContain("/mascot/wardrobe/shoes/poses/jump/sneakers-panda.png");
-    // -2px on 40px logicalHeight = -5%
-    expect(haloJump?.headBobPercent).toBeCloseTo(-5, 4);
+    // -1px on 40px logicalHeight = -2.5% (v7.0.0)
+    expect(haloJump?.headBobPercent).toBeCloseTo(-2.5, 4);
   });
 
   it("enforces free, coins, and milestone unlock rules (e.g. Ring Halo Emas at >= 365 days)", () => {

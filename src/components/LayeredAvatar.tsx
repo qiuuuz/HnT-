@@ -8,6 +8,7 @@ import {
   getWardrobeCatalog,
   resolveAvatarLayers,
   type EquippedOutfit,
+  type WardrobeClipKey,
   type WardrobePoseFrame,
 } from "@/lib/wardrobe";
 
@@ -20,7 +21,13 @@ export type AvatarPose =
   | "wave"
   | "sit"
   | "sleep"
-  | "express";
+  | "express"
+  | "kangen"
+  | "sayang"
+  | "peluk"
+  | "semangat"
+  | "hehe"
+  | "istirahat";
 
 interface LayeredAvatarProps {
   equipped?: EquippedOutfit | null;
@@ -37,6 +44,8 @@ interface LayeredAvatarProps {
   className?: string;
 }
 
+const missingPoseUrls = new Set<string>();
+
 const SIZE_CLASSES: Record<NonNullable<LayeredAvatarProps["size"]>, string> = {
   xs: "w-12",
   sm: "w-20",
@@ -45,7 +54,7 @@ const SIZE_CLASSES: Record<NonNullable<LayeredAvatarProps["size"]>, string> = {
   xl: "w-44 sm:w-52",
 };
 
-function mapPoseToClipKey(pose: AvatarPose): "idle" | "walk" | "jump" | "climb" {
+function mapPoseToClipKey(pose: AvatarPose): WardrobeClipKey {
   switch (pose) {
     case "walk":
       return "walk";
@@ -54,6 +63,13 @@ function mapPoseToClipKey(pose: AvatarPose): "idle" | "walk" | "jump" | "climb" 
       return "jump";
     case "climb":
       return "climb";
+    case "kangen":
+    case "sayang":
+    case "peluk":
+    case "semangat":
+    case "hehe":
+    case "istirahat":
+      return pose;
     default:
       return "idle";
   }
@@ -161,8 +177,11 @@ export function LayeredAvatar({
       )}
 
       <motion.div
-        style={interactive ? { x: smoothX, y: smoothY, rotate: tilt } : undefined}
-        className={`relative aspect-[320/400] ${SIZE_CLASSES[size]}`}
+        style={{
+          aspectRatio: `${catalog.canvas.outputWidth} / ${catalog.canvas.outputHeight}`,
+          ...(interactive ? { x: smoothX, y: smoothY, rotate: tilt } : {}),
+        }}
+        className={`relative ${SIZE_CLASSES[size]}`}
       >
         {showShadow && pose !== "climb" && (
           <div
@@ -175,39 +194,71 @@ export function LayeredAvatar({
         <motion.div
           animate={
             pose === "wave" || pose === "express"
-              ? { y: [0, -2.5, 0], rotate: [0, -3, 3, 0] }
+              ? {
+                  y: 0,
+                  scaleY: [1, 1.032, 1],
+                  scaleX: [1, 0.985, 1],
+                  rotate: [0, -2, 2, 0],
+                }
               : pose === "sit" || pose === "sleep"
-                ? { y: 3, rotate: 0 }
-                : { y: 0, rotate: extraRotate }
+                ? {
+                    y: 2,
+                    scaleY: [1, 0.978, 1],
+                    scaleX: [1, 1.016, 1],
+                    rotate: 0,
+                  }
+                : pose === "idle"
+                  ? {
+                      y: 0,
+                      scaleY: [1, 1.026, 1],
+                      scaleX: [1, 0.988, 1],
+                      rotate: 0,
+                    }
+                  : { y: 0, scaleY: 1, scaleX: 1, rotate: extraRotate }
           }
           transition={
             pose === "wave" || pose === "express"
-              ? { duration: 0.65, repeat: Infinity, ease: "easeInOut" }
-              : { duration: 0.16 }
+              ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
+              : pose === "sit" || pose === "sleep"
+                ? { duration: 3.1, repeat: Infinity, ease: "easeInOut" }
+                : pose === "idle"
+                  ? { duration: 2.9, repeat: Infinity, ease: "easeInOut" }
+                  : { duration: 0.16 }
           }
-          className="relative h-full w-full"
+          className="relative h-full w-full origin-bottom"
         >
           <div
             className="relative h-full w-full"
             style={flipLeft ? { transform: "scaleX(-1)" } : undefined}
           >
-            {layers.map((layer) => (
-              <img
-                key={layer.key}
-                src={layer.src}
-                alt={layer.alt}
-                draggable={false}
-                style={{
-                  zIndex: layer.zIndex,
-                  imageRendering: "pixelated",
-                  transform:
-                    layer.headBobPercent !== 0
-                      ? `translateY(${layer.headBobPercent}%)`
-                      : undefined,
-                }}
-                className="pixelated pointer-events-none absolute inset-0 h-full w-full object-contain"
-              />
-            ))}
+            {layers.map((layer) => {
+              const resolvedSrc = missingPoseUrls.has(layer.src)
+                ? layer.fallbackSrc
+                : layer.src;
+              return (
+                <img
+                  key={layer.key}
+                  src={resolvedSrc}
+                  alt={layer.alt}
+                  draggable={false}
+                  onError={(e) => {
+                    if (layer.src !== layer.fallbackSrc) {
+                      missingPoseUrls.add(layer.src);
+                      e.currentTarget.src = layer.fallbackSrc;
+                    }
+                  }}
+                  style={{
+                    zIndex: layer.zIndex,
+                    imageRendering: "pixelated",
+                    transform:
+                      layer.headBobPercent !== 0
+                        ? `translateY(${layer.headBobPercent}%)`
+                        : undefined,
+                  }}
+                  className="pixelated pointer-events-none absolute inset-0 h-full w-full object-contain"
+                />
+              );
+            })}
           </div>
         </motion.div>
       </motion.div>

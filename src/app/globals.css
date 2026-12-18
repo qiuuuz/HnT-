@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #ffffff;
-  --bg-stone: #f5f3ee;
-  --bg-stone-hover: #ece9e1;
-  --lily-accent: #f3c6d3;
-  --lily-accent-hover: #ebb4c4;
-  --lily-tint: #fdf3f6;
-  --sage-tint: #eef4ef;
+  --bg-canvas: #fbf9f7;
+  --bg-stone: #f4f1ec;
+  --bg-stone-hover: #ebe7e0;
+  --lily-accent: #f6c4d7;
+  --lily-accent-hover: #f1b3cb;
+  --lily-tint: #fdf3f7;
+  --sage-tint: #eff5f0;
   --sage-ink: #2f573a;
-  --ink-primary: #111111;
-  --ink-secondary: #5c5954;
-  --ink-muted: #8a867f;
-  --border-hairline: #e8e5df;
+  --ink-primary: #181617;
+  --ink-secondary: #5f5b58;
+  --ink-muted: #918c87;
+  --border-hairline: #ede9e4;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
@@ -33,13 +36,13 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-jakarta), system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
   }
 }
 
 .font-display {
   font-family: var(--font-jakarta), system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-code {
@@ -51,64 +54,175 @@
   image-rendering: crisp-edges;
 }
 
-/* Clay.com-inspired tactile nested tray & crisp white editorial surfaces */
+/* Soft tactile inner-shadow capsules (silky cubic-bezier motion) */
+.pill-lily-indicator {
+  background: #f6c4d7;
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 5px 11px rgba(154, 62, 99, 0.24),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.55),
+    0 6px 16px rgba(246, 196, 215, 0.3);
+}
+
+.pill-lily {
+  background: #f6c4d7;
+  color: #24141b;
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 5px 11px rgba(154, 62, 99, 0.24),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.55),
+    0 6px 16px rgba(246, 196, 215, 0.28);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease;
+  will-change: transform;
+}
+.pill-lily:hover:not(:disabled) {
+  background: #f2b4cc;
+  transform: translateY(-1.5px) scale(1.015);
+  box-shadow:
+    inset 0 4px 10px rgba(154, 62, 99, 0.27),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.62),
+    0 10px 22px rgba(242, 180, 204, 0.38);
+}
+.pill-lily:active:not(:disabled) {
+  transform: translateY(0px) scale(0.965);
+  box-shadow:
+    inset 0 6px 13px rgba(154, 62, 99, 0.34),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.pill-white {
+  background: #ffffff;
+  color: #181617;
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 5px 11px rgba(24, 22, 23, 0.11),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.92),
+    0 4px 14px rgba(24, 22, 23, 0.05);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease;
+  will-change: transform;
+}
+.pill-white:hover:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-1.5px) scale(1.015);
+  box-shadow:
+    inset 0 4px 9px rgba(24, 22, 23, 0.14),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.96),
+    0 10px 20px rgba(24, 22, 23, 0.08);
+}
+.pill-white:active:not(:disabled) {
+  transform: translateY(0px) scale(0.965);
+  box-shadow:
+    inset 0 6px 13px rgba(24, 22, 23, 0.19),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.8);
+}
+
+.pill-well {
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 4px 11px rgba(24, 22, 23, 0.085),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.92);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pill-well-lily {
+  background: #fcebf1;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 4px 11px rgba(164, 72, 108, 0.14),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.78);
+}
+
+/* Soft airy containers — replaces stiff double-bordered boxes across the whole app */
 .clay-tray {
-  background: #f5f3ee;
-  border: 1px solid #ece8e0;
-  border-radius: 24px;
-  padding: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 32px;
+  padding: 0;
 }
 
 .clay-tray-lily {
-  background: #fdf2f5;
-  border: 1px solid #f2dce3;
-  border-radius: 24px;
-  padding: 8px;
+  background: #fdf4f7;
+  border: 1px solid #f6e1e9;
+  border-radius: 32px;
+  padding: 6px;
 }
 
 .clay-tray-sage {
-  background: #eef4ef;
-  border: 1px solid #dce7de;
-  border-radius: 24px;
-  padding: 8px;
+  background: #f1f6f2;
+  border: 1px solid #e1ece3;
+  border-radius: 32px;
+  padding: 6px;
 }
 
 .clay-surface {
   background: #ffffff;
-  border: 1px solid #e8e5df;
-  border-radius: 18px;
-  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.045);
+  border: 1px solid rgba(24, 22, 23, 0.05);
+  border-radius: 28px;
+  box-shadow: 0 12px 36px rgba(24, 22, 23, 0.045);
 }
 
 .clay-btn-primary {
-  background: #111111;
-  color: #ffffff;
-  border-radius: 12px;
+  background: #f6c4d7;
+  color: #24141b;
+  border-radius: 9999px;
   font-weight: 600;
-  transition: background-color 150ms ease, transform 120ms ease;
+  box-shadow:
+    inset 0 5px 11px rgba(154, 62, 99, 0.24),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.55),
+    0 6px 16px rgba(246, 196, 215, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 .clay-btn-primary:hover {
-  background: #292929;
+  background: #f2b4cc;
+  transform: translateY(-1px);
+}
+.clay-btn-primary:active {
+  transform: scale(0.97);
 }
 
 .clay-btn-lily {
-  background: #f3c6d3;
-  color: #111111;
-  border-radius: 12px;
+  background: #ffffff;
+  color: #181617;
+  border-radius: 9999px;
   font-weight: 600;
-  transition: background-color 150ms ease, transform 120ms ease;
+  box-shadow:
+    inset 0 5px 11px rgba(24, 22, 23, 0.12),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(24, 22, 23, 0.05);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 .clay-btn-lily:hover {
-  background: #ebb3c3;
+  background: #fffafc;
+  transform: translateY(-1px);
+}
+.clay-btn-lily:active {
+  transform: scale(0.97);
 }
 
 .clay-btn-stone {
-  background: #f3f1ec;
-  color: #111111;
-  border-radius: 12px;
+  background: #ffffff;
+  color: #4f4b48;
+  border-radius: 9999px;
   font-weight: 600;
-  transition: background-color 150ms ease, transform 120ms ease;
+  box-shadow:
+    inset 0 4px 9px rgba(24, 22, 23, 0.09),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.9);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 .clay-btn-stone:hover {
-  background: #e8e5dd;
+  color: #181617;
+  background: #fcfbfa;
 }

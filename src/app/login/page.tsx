@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import {
-  ArrowDown,
   ArrowRight,
   BookHeart,
+  Compass,
   Delete,
   Flower,
   Flower2,
@@ -27,10 +27,8 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveMascot } from "@/components/InteractiveMascot";
-import {
-  ThreeLilyAsciiHero,
-  type LilyRenderMode,
-} from "@/components/ThreeLilyAsciiHero";
+import { NavbarDropdown } from "@/components/NavbarDropdown";
+import { ThreeLilyAsciiHero } from "@/components/ThreeLilyAsciiHero";
 import { getLilyGrowthStage, type LilyGrowthStage } from "@/lib/lily3d-ascii";
 
 const MAX_PIN = 6;
@@ -101,7 +99,6 @@ export default function LoginPage() {
   const pinSectionRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLElement | null>(null);
 
-  const [renderMode, setRenderMode] = useState<LilyRenderMode>("ascii");
   const [activeTab, setActiveTab] = useState(FEATURE_TABS[0].id);
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -184,12 +181,16 @@ export default function LoginPage() {
   const submitPin = useCallback(
     async (value: string) => {
       if (!value || submitting) return;
+      // Security guard: /login ONLY verifies an existing PIN via /api/auth/login.
+      // New PIN creation MUST happen on /buat-pin with 2-step confirmation!
+      if (!deviceInfo.hasPin) {
+        router.replace("/buat-pin");
+        return;
+      }
       setSubmitting(true);
       setError(null);
       try {
-        const isFirstTimeSetup = deviceInfo.linked && deviceInfo.hasPin === false;
-        const endpoint = isFirstTimeSetup ? "/api/auth/pin-setup" : "/api/auth/login";
-        const res = await fetch(endpoint, {
+        const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ pin: value }),
@@ -208,7 +209,7 @@ export default function LoginPage() {
           particleCount: 60,
           spread: 72,
           origin: { y: 0.6 },
-          colors: ["#F3C6D3", "#111111", "#8FA893", "#FBE4EA"],
+          colors: ["#F6C4D7", "#181617", "#8FA893", "#FBE4EA"],
         });
 
         router.replace("/");
@@ -218,7 +219,7 @@ export default function LoginPage() {
         setSubmitting(false);
       }
     },
-    [deviceInfo.hasPin, deviceInfo.linked, router, submitting]
+    [deviceInfo.hasPin, router, submitting]
   );
 
   const appendDigit = useCallback(
@@ -237,7 +238,8 @@ export default function LoginPage() {
 
   const isPinScreenVisible =
     deviceInfo.checked &&
-    deviceInfo.linked &&
+    deviceInfo.authenticated &&
+    deviceInfo.hasPin === true &&
     !deviceInfo.hasActiveSession &&
     !showFullHomepage;
 
@@ -248,7 +250,7 @@ export default function LoginPage() {
         appendDigit(e.key);
       } else if (e.key === "Backspace") {
         backspace();
-      } else if (e.key === "Enter" && pin.length >= 4) {
+      } else if (e.key === "Enter" && pin.length === 6) {
         submitPin(pin);
       }
     }
@@ -281,28 +283,23 @@ export default function LoginPage() {
     setError(null);
   }
 
-  // Returning Web / PWA / WebAPK user -> Instant PIN-Only Unlock Screen (strictly bound to this account!)
+  // Returning Web / PWA / WebAPK user WITH an existing PIN -> PIN-Only Unlock Screen
   if (isPinScreenVisible) {
-    const isSetup = deviceInfo.hasPin === false;
     const roleMode = deviceInfo.mascotPreset === "her" ? "her" : "him";
 
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-white px-4 py-10 text-[#111111]">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#FBF9F7] px-4 py-10 text-[#181617]">
         <div className="w-full max-w-sm text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#eef4ef] px-3 py-1 text-xs font-semibold text-[#2f573a]">
+          <span className="pill-white inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-[#2f573a]">
             <Lock className="h-3.5 w-3.5" />
             {deviceInfo.email}
           </span>
 
-          <h1 className="font-display mt-3 text-3xl font-bold text-[#111111]">
-            {isSetup
-              ? `Buat PIN Pribadimu`
-              : `Hai ${deviceInfo.displayName || "Kamu"}!`}
+          <h1 className="font-display mt-4 text-3xl font-bold text-[#181617]">
+            Hai {deviceInfo.displayName || "Kamu"}!
           </h1>
-          <p className="mt-1.5 text-xs text-[#5c5954]">
-            {isSetup
-              ? "Pilih 4–6 digit PIN rahasiamu sendiri (terenkripsi, Developer tidak bisa tahu)."
-              : "Masukkan PIN untuk membuka ruang kalian berdua."}
+          <p className="mt-1.5 text-xs text-[#5f5b58]">
+            Masukkan PIN pribadimu untuk membuka ruangmu.
           </p>
 
           <motion.div
@@ -321,7 +318,7 @@ export default function LoginPage() {
               </div>
 
               <div className="my-5 flex items-center justify-center gap-3">
-                {Array.from({ length: Math.max(4, pin.length) }).map((_, i) => {
+                {Array.from({ length: MAX_PIN }).map((_, i) => {
                   const filled = i < pin.length;
                   return (
                     <motion.span
@@ -343,14 +340,14 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <div className="mx-auto grid max-w-[244px] grid-cols-3 gap-2.5">
+              <div className="mx-auto grid max-w-[252px] grid-cols-3 gap-3">
                 {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
                   <motion.button
                     key={digit}
                     type="button"
-                    whileTap={{ scale: 0.92 }}
+                    whileTap={{ scale: 0.93 }}
                     onClick={() => appendDigit(digit)}
-                    className="font-display flex h-13 items-center justify-center rounded-xl border border-[#e8e5df] bg-[#faf9f6] text-lg font-bold text-[#111111] transition-colors hover:border-[#e6beca] hover:bg-[#fdf2f5]"
+                    className="pill-white font-display flex h-13 items-center justify-center text-lg font-bold"
                   >
                     {digit}
                   </motion.button>
@@ -358,29 +355,29 @@ export default function LoginPage() {
 
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
+                  whileTap={{ scale: 0.93 }}
                   onClick={backspace}
                   aria-label="Hapus satu angka"
-                  className="flex h-13 items-center justify-center rounded-xl bg-[#f5f3ee] text-[#5c5954] hover:bg-[#eae7e0]"
+                  className="pill-white flex h-13 items-center justify-center text-[#5f5b58]"
                 >
                   <Delete className="h-4 w-4" />
                 </motion.button>
 
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
+                  whileTap={{ scale: 0.93 }}
                   onClick={() => appendDigit("0")}
-                  className="font-display flex h-13 items-center justify-center rounded-xl border border-[#e8e5df] bg-[#faf9f6] text-lg font-bold text-[#111111] transition-colors hover:border-[#e6beca] hover:bg-[#fdf2f5]"
+                  className="pill-white font-display flex h-13 items-center justify-center text-lg font-bold"
                 >
                   0
                 </motion.button>
 
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
-                  disabled={pin.length < 4 || submitting}
+                  whileTap={{ scale: 0.93 }}
+                  disabled={pin.length !== 6 || submitting}
                   onClick={() => submitPin(pin)}
-                  className="clay-btn-primary flex h-13 items-center justify-center text-sm disabled:opacity-40"
+                  className="pill-lily flex h-13 items-center justify-center text-sm disabled:opacity-40"
                 >
                   {submitting ? "..." : <ArrowRight className="h-4 w-4" />}
                 </motion.button>
@@ -417,55 +414,65 @@ export default function LoginPage() {
         className="fixed inset-x-0 top-0 z-50 h-[2.5px] bg-[#df9fb2]"
       />
 
-      {/* Clay-style Floating White Pill Navbar */}
+      {/* Soft Floating Capsule Navbar */}
       <motion.div
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4"
+        className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 sm:pt-5"
       >
-        <header className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-[#eae7e1] bg-white/95 px-4 py-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] backdrop-blur-md">
-          <div className="flex items-center gap-6">
+        <header className="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-[#efeae4] bg-white/90 px-4 py-2.5 shadow-[0_12px_32px_rgba(24,22,23,0.06)] backdrop-blur-md sm:px-5">
+          <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="flex items-center"
+              className="flex items-center pl-1"
             >
               <BrandLogo />
             </button>
 
-            <nav className="hidden items-center gap-1 text-sm font-medium text-[#5c5954] md:flex">
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-colors hover:bg-[#f5f3ee] hover:text-[#111111]"
-              >
-                <Flower2 className="h-3.5 w-3.5" />
-                Buket 3D
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  showcaseRef.current?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-colors hover:bg-[#f5f3ee] hover:text-[#111111]"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Fitur Kita
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  pinSectionRef.current?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-colors hover:bg-[#f5f3ee] hover:text-[#111111]"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Keamanan
-              </button>
+            <nav className="hidden items-center gap-1.5 md:flex">
+              <NavbarDropdown
+                label="Jelajah"
+                icon={Compass}
+                items={[
+                  {
+                    id: "buket",
+                    label: "Buket Lily ASCII",
+                    description: "Lihat bunga lily tumbuh & mekar",
+                    icon: Flower2,
+                    tone: "lily",
+                    onClick: () =>
+                      window.scrollTo({ top: 0, behavior: "smooth" }),
+                  },
+                  {
+                    id: "fitur",
+                    label: "Fitur Ruang",
+                    description: "Counter, catatan, galeri & sinyal kangen",
+                    icon: Sparkles,
+                    tone: "default",
+                    onClick: () =>
+                      showcaseRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                      }),
+                  },
+                  {
+                    id: "keamanan",
+                    label: "Privasi & PIN",
+                    description: "Terkunci aman per akun & pasangan",
+                    icon: Lock,
+                    tone: "sage",
+                    onClick: () =>
+                      pinSectionRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                      }),
+                  },
+                ]}
+              />
+
               <Link
                 href="/lagu"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#fdf2f5] px-3 py-1.5 font-semibold text-[#9c4c61] transition-colors hover:bg-[#f3c6d3] hover:text-[#111111]"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#9c4c61] transition-colors hover:bg-[#fdf3f7]"
               >
                 <Music2 className="h-3.5 w-3.5" />
                 Kirim Lagu
@@ -474,72 +481,40 @@ export default function LoginPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Render Mode Toggle (ASCII 3D vs Smooth Three.js) */}
-            <div className="hidden items-center rounded-xl bg-[#f5f3ee] p-0.5 lg:flex">
-              {(
-                [
-                  { id: "ascii", label: "ASCII 3D" },
-                  { id: "smooth", label: "3D Halus" },
-                ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setRenderMode(m.id)}
-                  className="relative rounded-[10px] px-2.5 py-1 text-[11px] font-semibold text-[#5c5954] transition-colors"
-                >
-                  {renderMode === m.id && (
-                    <motion.span
-                      layoutId="render-mode-pill"
-                      transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                      className="absolute inset-0 rounded-[10px] bg-white shadow-xs"
-                    />
-                  )}
-                  <span
-                    className={`relative z-10 ${
-                      renderMode === m.id ? "text-[#111111]" : ""
-                    }`}
-                  >
-                    {m.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
             {deviceInfo.hasActiveSession ? (
               <>
                 <button
                   type="button"
                   onClick={handleLockSession}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#5c5954] transition-colors hover:bg-[#f5f3ee] hover:text-[#111111] sm:text-sm"
+                  className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
                   <Lock className="h-3.5 w-3.5" />
-                  Kunci PIN
+                  Kunci
                 </button>
                 <Link
                   href="/"
-                  className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
+                  className="pill-lily inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
-                  Buka Ruang Kita
+                  Masuk Ruang
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </>
-            ) : deviceInfo.authenticated && deviceInfo.approved ? (
+            ) : deviceInfo.authenticated && deviceInfo.hasPin ? (
               <>
                 <button
                   type="button"
                   onClick={handleSwitchAccount}
-                  className="rounded-xl px-3 py-2 text-xs font-semibold text-[#5c5954] transition-colors hover:bg-[#f5f3ee] hover:text-[#111111] sm:text-sm"
+                  className="pill-white px-4 py-2 text-xs sm:text-sm"
                 >
                   Ganti Akun
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowFullHomepage(false)}
-                  className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
+                  className="pill-lily inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
                   <KeyRound className="h-3.5 w-3.5" />
-                  Buka dengan PIN
+                  Buka PIN
                 </button>
               </>
             ) : deviceInfo.authenticated ? (
@@ -547,15 +522,16 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleSwitchAccount}
-                  className="rounded-xl px-3 py-2 text-xs font-semibold text-[#5c5954] transition-colors hover:bg-[#f5f3ee] hover:text-[#111111] sm:text-sm"
+                  className="pill-white px-4 py-2 text-xs sm:text-sm"
                 >
-                  Keluar Akun
+                  Keluar
                 </button>
                 <Link
-                  href="/profil"
-                  className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
+                  href="/buat-pin"
+                  className="pill-lily inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
-                  Profil Akun
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Buat PIN
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </>
@@ -563,17 +539,15 @@ export default function LoginPage() {
               <>
                 <Link
                   href="/daftar?tab=login"
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#5c5954] transition-colors hover:bg-[#f5f3ee] hover:text-[#111111] sm:text-sm"
+                  className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
                   Masuk
                 </Link>
 
                 <Link
                   href="/daftar?tab=register"
-                  className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
+                  className="pill-lily inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
                   Daftar
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -592,41 +566,35 @@ export default function LoginPage() {
               "radial-gradient(circle at 50% 42%, #FFF9FB 0%, #FDFBF9 52%, #EFF5F0 100%)",
           }}
         >
-          {/* Full-screen unobstructed 3D Colorful ASCII Lily Bouquet */}
+          {/* Full-screen unobstructed Colorful ASCII Lily Bouquet */}
           <ThreeLilyAsciiHero
             scrollTargetRef={heroTrackRef}
-            renderMode={renderMode}
             onProgressChange={handleProgressChange}
           />
 
-          {/* Compact bottom editorial Clay strip (never blocks the blooming bouquet!) */}
+          {/* Airy bottom hero strip — clear headline & 2 tactile capsule buttons */}
           <div
-            className="relative z-10 w-full px-4 pb-7 pt-10 sm:px-8 sm:pb-10"
+            className="relative z-10 w-full px-5 pb-9 pt-12 sm:px-8 sm:pb-12"
             style={{
               background:
-                "linear-gradient(180deg, rgba(239,245,240,0) 0%, rgba(239,245,240,0.82) 55%, rgba(239,245,240,0.98) 100%)",
+                "linear-gradient(180deg, rgba(239,245,240,0) 0%, rgba(251,249,247,0.86) 55%, rgba(251,249,247,0.98) 100%)",
             }}
           >
-            <div className="mx-auto grid max-w-6xl items-end gap-6 md:grid-cols-12">
+            <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 md:flex-row md:items-end">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="md:col-span-7"
               >
-                <span className="mb-3 inline-flex items-center gap-2 rounded-xl border border-[#d6e4d8] bg-white/90 px-3 py-1 text-xs font-semibold text-[#2f573a]">
+                <span className="pill-white mb-4 inline-flex items-center gap-2 px-4 py-1.5 text-xs text-[#2f573a]">
                   <StagePhaseIcon phase={stage.phase} />
                   <span>
                     Hari {stage.day}/95 · {stage.label}
                   </span>
-                  <span className="hidden text-[#8a867f] sm:inline">·</span>
-                  <span className="hidden text-[#5c5954] sm:inline">
-                    Scroll pelan untuk melihat bunga lily mekar
-                  </span>
                 </span>
 
-                <h1 className="font-display text-3xl font-bold leading-[1.04] text-[#111111] sm:text-5xl">
-                  Ruang kecil untuk
+                <h1 className="font-display text-3xl font-bold leading-[1.08] text-[#181617] sm:text-5xl">
+                  Ruang hangat untuk
                   <br />
                   tumbuh bersama.
                 </h1>
@@ -640,71 +608,58 @@ export default function LoginPage() {
                   delay: 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="md:col-span-5"
+                className="flex flex-col items-start gap-4 md:items-end"
               >
-                <p className="text-sm leading-relaxed text-[#39483c] sm:text-base">
-                  Buket bunga lily 3D yang tumbuh dari tunas, kuncup, hingga mekar penuh warna seiring alur scroll.
+                <p className="max-w-sm text-sm leading-relaxed text-[#5f5b58] md:text-right">
+                  Scroll pelan untuk melihat bunga lily mekar, lalu masuk ke ruang pribadimu atau berdua.
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                   {deviceInfo.hasActiveSession ? (
                     <Link
                       href="/"
-                      className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                      className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                     >
                       Buka Ruang Kita
                       <ArrowRight className="h-4 w-4" />
                     </Link>
-                  ) : deviceInfo.authenticated && deviceInfo.approved ? (
+                  ) : deviceInfo.authenticated && deviceInfo.hasPin ? (
                     <button
                       type="button"
                       onClick={() => setShowFullHomepage(false)}
-                      className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                      className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                     >
                       <KeyRound className="h-4 w-4" />
                       Buka dengan PIN
                     </button>
                   ) : deviceInfo.authenticated ? (
                     <Link
-                      href="/profil"
-                      className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                      href="/buat-pin"
+                      className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                     >
-                      Buka Profil Akun
+                      <KeyRound className="h-4 w-4" />
+                      Buat PIN Dulu
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   ) : (
                     <>
                       <Link
                         href="/daftar?tab=register"
-                        className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                        className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                       >
-                        Mulai Daftar
+                        Mulai Sekarang
                         <ArrowRight className="h-4 w-4" />
                       </Link>
 
                       <Link
                         href="/daftar?tab=login"
-                        className="clay-btn-lily inline-flex items-center gap-1.5 px-5 py-2.5 text-sm"
+                        className="pill-white inline-flex items-center gap-2 px-6 py-3 text-sm"
                       >
                         <LogIn className="h-4 w-4" />
-                        Masuk Akun
+                        Masuk
                       </Link>
                     </>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.scrollBy({
-                        top: window.innerHeight * 1.4,
-                        behavior: "smooth",
-                      })
-                    }
-                    className="clay-btn-stone inline-flex items-center gap-1.5 px-4 py-2.5 text-xs"
-                  >
-                    Mekarkan Lily
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
                 </div>
               </motion.div>
             </div>
@@ -724,121 +679,104 @@ export default function LoginPage() {
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h2 className="font-display text-3xl font-bold leading-[1.06] text-[#111111] sm:text-5xl">
-              Satu ruang pribadi,
+            <h2 className="font-display text-3xl font-bold leading-[1.08] text-[#181617] sm:text-5xl">
+              Satu ruang hangat,
               <br />
-              semua cerita kita.
+              sendiri atau berdua.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm text-[#5c5954] sm:text-base">
-              Dirancang hangat, cepat, dan realtime di HP maupun laptop—khusus untuk kita berdua.
+            <p className="mx-auto mt-4 max-w-xl text-sm text-[#5f5b58] sm:text-base">
+              Langsung pakai untuk catatan, galeri, wardrobe, & kirim lagu publik—lalu hubungkan dengan pasangan kapan saja siap.
             </p>
           </motion.div>
 
-          {/* Animated Sliding Pill Tabs (Framer Motion layoutId) */}
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-2">
-            {FEATURE_TABS.map((tab) => {
-              const active = tab.id === activeTab;
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className="relative inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm"
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="homepage-feature-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                      className="absolute inset-0 rounded-xl bg-[#f3c6d3]"
-                    />
-                  ) : (
-                    <span className="absolute inset-0 rounded-xl bg-[#f5f3ee] transition-colors hover:bg-[#eae7df]" />
-                  )}
-                  <Icon
-                    className={`relative z-10 h-3.5 w-3.5 ${
-                      active ? "text-[#111111]" : "text-[#6e6a64]"
-                    }`}
-                  />
-                  <span
-                    className={`relative z-10 ${
-                      active ? "text-[#111111]" : "text-[#5c5954]"
-                    }`}
+          {/* Silky Shared-Track Sliding Pill Tabs (Zero overlap / zero clipping!) */}
+          <div className="mt-10 flex justify-center">
+            <div className="pill-well inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5">
+              {FEATURE_TABS.map((tab) => {
+                const active = tab.id === activeTab;
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-colors duration-200 sm:text-sm"
                   >
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
+                    {active && (
+                      <motion.span
+                        layoutId="homepage-feature-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 350,
+                          damping: 31,
+                          mass: 0.72,
+                        }}
+                        className="pill-lily-indicator absolute inset-0 z-0"
+                      />
+                    )}
+                    <Icon
+                      className={`relative z-10 h-3.5 w-3.5 transition-colors duration-200 ${
+                        active ? "text-[#24141b]" : "text-[#7a7570]"
+                      }`}
+                    />
+                    <span
+                      className={`relative z-10 transition-colors duration-200 ${
+                        active
+                          ? "text-[#24141b]"
+                          : "text-[#5f5b58] hover:text-[#181617]"
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Clay Nested Showcase Tray with AnimatePresence Crossfade */}
-          <div
-            className={`mt-10 rounded-[28px] border p-4 transition-colors duration-300 sm:p-7 ${currentTab.trayClass}`}
-          >
-            <div className="grid items-stretch gap-5 md:grid-cols-12">
-              <div className="clay-surface flex flex-col justify-between p-6 text-left md:col-span-7 sm:p-8">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentTab.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24 }}
-                  >
-                    <span className="inline-block rounded-lg bg-[#f5f3ee] px-2.5 py-1 text-[11px] font-semibold text-[#5c5954]">
-                      {currentTab.badge}
-                    </span>
-                    <h3 className="font-display mt-4 text-2xl font-bold text-[#111111] sm:text-3xl">
-                      {currentTab.heading}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#5c5954]">
-                      {currentTab.desc}
-                    </p>
+          {/* Single Airy Showcase Card */}
+          <div className="clay-surface mt-10 grid items-center gap-8 p-7 text-left md:grid-cols-12 sm:p-11">
+            <div className="md:col-span-7">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentTab.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  <span className="pill-well-lily inline-block px-3.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
+                    {currentTab.badge}
+                  </span>
+                  <h3 className="font-display mt-4 text-2xl font-bold text-[#181617] sm:text-3xl">
+                    {currentTab.heading}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#5f5b58] sm:text-base">
+                    {currentTab.desc}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
-                    {/* Mini Live Preview Card inside Clay surface */}
-                    <div className="mt-6 rounded-2xl border border-[#ece9e2] bg-[#faf9f6] p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-display inline-flex items-center gap-1.5 text-sm font-bold text-[#111111]">
-                          <currentTab.icon className="h-4 w-4 text-[#9c4c61]" />
-                          {currentTab.previewTitle}
-                        </p>
-                        <span className="rounded-lg bg-[#f3c6d3]/65 px-2.5 py-0.5 text-[11px] font-semibold text-[#111111]">
-                          {currentTab.previewPill}
-                        </span>
-                      </div>
-                      <p className="font-mono-code mt-1 text-xs text-[#6e6a64]">
-                        {currentTab.previewMeta}
-                      </p>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
+            {/* Interactive Pixel Mascot Stage */}
+            <div className="pill-well flex flex-col items-center justify-center p-7 md:col-span-5">
+              <div className="flex items-end justify-center gap-8">
+                <InteractiveMascot
+                  mode="him"
+                  expression="01-happy"
+                  size="md"
+                  label="Arahkan kursor"
+                />
+                <InteractiveMascot
+                  mode="her"
+                  expression="02-love"
+                  size="md"
+                  label="Arahkan kursor"
+                />
               </div>
-
-              {/* Interactive Pixel Mascot Stage */}
-              <div className="clay-surface flex flex-col items-center justify-center p-6 md:col-span-5">
-                <div className="flex items-end justify-center gap-8">
-                  <InteractiveMascot
-                    mode="him"
-                    expression="01-happy"
-                    size="md"
-                    label="Arahkan kursor"
-                  />
-                  <InteractiveMascot
-                    mode="her"
-                    expression="02-love"
-                    size="md"
-                    label="Arahkan kursor"
-                  />
-                </div>
-                <p className="mt-5 text-xs font-medium text-[#7c7871]">
-                  Maskot interaktif mengikuti gerak kursor & menyesuaikan siapa yang login
-                </p>
-              </div>
+              <p className="mt-5 text-center text-xs font-medium text-[#7c7871]">
+                Arahkan kursor ke karakter untuk berinteraksi
+              </p>
             </div>
           </div>
         </div>
@@ -861,75 +799,76 @@ export default function LoginPage() {
             Privasi & Keamanan Berlapis
           </span>
 
-          <h2 className="font-display mt-4 text-3xl font-bold text-[#111111] sm:text-5xl">
-            Khusus kalian berdua,
+          <h2 className="font-display mt-4 text-3xl font-bold text-[#181617] sm:text-5xl">
+            Aman & privat,
             <br />
             terkunci per akun & PIN.
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#5c5954]">
-            Setiap PIN terikat ketat pada akun Google atau Email milikmu sendiri (dienkripsi dengan scrypt) sehingga tidak pernah bisa masuk ke akun lain. Setelah masuk sekali di HP/PWA, cukup masukkan PIN-mu.
+          <p className="mt-3 text-sm leading-relaxed text-[#5f5b58]">
+            Setiap PIN terenkripsi ketat per akun sehingga tidak bisa masuk ke akun lain. Setelah masuk sekali di HP atau PWA, cukup ketik PIN-mu.
           </p>
 
           <div className="clay-tray mx-auto mt-8 max-w-md">
-            <div className="clay-surface space-y-4 px-6 py-7">
+            <div className="clay-surface space-y-5 px-6 py-8">
               <div className="flex justify-center">
                 <InteractiveMascot
                   mode="couple"
                   size="sm"
-                  initialBubble="Ruang aman khusus berdua!"
+                  initialBubble="Ruang aman & nyaman buatmu!"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 {deviceInfo.hasActiveSession ? (
                   <Link
                     href="/"
-                    className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                    className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                   >
-                    Buka Ruang Kita
+                    Masuk ke Ruangmu
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                ) : deviceInfo.authenticated && deviceInfo.approved ? (
+                ) : deviceInfo.authenticated && deviceInfo.hasPin ? (
                   <button
                     type="button"
                     onClick={() => setShowFullHomepage(false)}
-                    className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                    className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                   >
                     <KeyRound className="h-4 w-4" />
                     Masukkan PIN Akunmu
                   </button>
                 ) : deviceInfo.authenticated ? (
                   <Link
-                    href="/onboarding"
-                    className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                    href="/buat-pin"
+                    className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
                   >
-                    Lanjut Dashboard Persiapan
+                    <KeyRound className="h-4 w-4" />
+                    Buat PIN Dulu
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 ) : (
                   <>
                     <Link
+                      href="/daftar?tab=register"
+                      className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      Daftar Gratis
+                    </Link>
+                    <Link
                       href="/daftar?tab=login"
-                      className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                      className="pill-white inline-flex items-center gap-2 px-6 py-3 text-sm"
                     >
                       <LogIn className="h-4 w-4" />
                       Masuk Akun
-                    </Link>
-                    <Link
-                      href="/daftar?tab=register"
-                      className="clay-btn-lily inline-flex items-center gap-2 px-5 py-2.5 text-sm"
-                    >
-                      <UserPlus className="h-4 w-4" />
-                      Daftar Pasangan Baru
                     </Link>
                   </>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center justify-between px-3 pb-1 pt-2.5 text-[11px] font-medium text-[#7b7770]">
-              <span>1 Akun = Maksimal 1 Pasangan</span>
-              <Link href="/dev" className="font-mono-code hover:text-[#111111]">
+            <div className="flex items-center justify-between px-4 pb-1 pt-3 text-[11px] font-medium text-[#7b7770]">
+              <span>Mode Solo · Bisa Connect 1-on-1 Kapan Saja</span>
+              <Link href="/dev" className="font-mono-code hover:text-[#181617]">
                 Panel Dev
               </Link>
             </div>

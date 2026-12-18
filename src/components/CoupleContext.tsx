@@ -28,6 +28,8 @@ interface CoupleContextValue {
   pendingDeleteCount: number;
   myWardrobe: LiveAvatarAppearance | null;
   partnerWardrobe: LiveAvatarAppearance | null;
+  wardrobeReady: boolean;
+  isPingAnimating: boolean;
   refreshWardrobes: () => Promise<void>;
   updateMyWardrobeLocal: (
     equipped: EquippedOutfit,
@@ -52,13 +54,26 @@ export function CoupleProvider({
   const [partnerOnline, setPartnerOnline] = useState(false);
   const [pendingDeleteCount, setPendingDeleteCount] = useState(0);
   const [burst, setBurst] = useState<FloatingPingBurst | null>(null);
-  const [myWardrobe, setMyWardrobe] = useState<LiveAvatarAppearance | null>(null);
+  const wardrobeCacheKey = `hnt_wardrobe_v1:${profile.partnerKey}:${profile.role}`;
+  const [myWardrobe, setMyWardrobe] = useState<LiveAvatarAppearance | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.sessionStorage.getItem(wardrobeCacheKey);
+      if (raw) return JSON.parse(raw) as LiveAvatarAppearance;
+    } catch {
+      // ignore
+    }
+    return null;
+  });
   const [partnerWardrobe, setPartnerWardrobe] =
     useState<LiveAvatarAppearance | null>(null);
+  const [wardrobeReady, setWardrobeReady] = useState<boolean>(() => myWardrobe !== null);
 
   const notesListeners = useRef(new Set<() => void>());
   const galleryListeners = useRef(new Set<() => void>());
   const pingListeners = useRef(new Set<(payload: FloatingPingBurst) => void>());
+  const seenPingIdsRef = useRef(new Set<string>());
+  const mountedAtRef = useRef<number>(Date.now());
 
   const triggerLocalPingBurst = useCallback((nextBurst: FloatingPingBurst) => {
     setBurst(nextBurst);
@@ -101,10 +116,16 @@ export function CoupleProvider({
         } | null;
       };
       if (d.wardrobe?.equipped) {
-        setMyWardrobe({
+        const nextMy: LiveAvatarAppearance = {
           avatarMode: d.wardrobe.avatarMode || "original",
           equipped: d.wardrobe.equipped,
-        });
+        };
+        setMyWardrobe(nextMy);
+        try {
+          window.sessionStorage.setItem(wardrobeCacheKey, JSON.stringify(nextMy));
+        } catch {
+          // ignore
+        }
       }
       if (d.partnerWardrobe?.equipped) {
         setPartnerWardrobe({
@@ -114,14 +135,23 @@ export function CoupleProvider({
       }
     } catch {
       // ignore transient errors
+    } finally {
+      setWardrobeReady(true);
     }
-  }, []);
+  }, [wardrobeCacheKey]);
 
   const updateMyWardrobeLocal = useCallback(
     (equipped: EquippedOutfit, avatarMode: "original" | "wardrobe") => {
-      setMyWardrobe({ equipped, avatarMode });
+      const nextMy: LiveAvatarAppearance = { equipped, avatarMode };
+      setMyWardrobe(nextMy);
+      setWardrobeReady(true);
+      try {
+        window.sessionStorage.setItem(wardrobeCacheKey, JSON.stringify(nextMy));
+      } catch {
+        // ignore
+      }
     },
-    []
+    [wardrobeCacheKey]
   );
 
   const refreshPendingCount = useCallback(async () => {
@@ -149,26 +179,99 @@ export function CoupleProvider({
     refreshWardrobes();
   }, [refreshPendingCount, refreshWardrobes]);
 
-  // Live fallback sync when tab regains focus or in local demo mode without Supabase
+  // Local / MySQL Live Presence & Ping Heartbeat (works across browsers & LAN even without Supabase!)
   useEffect(() => {
-    const onFocus = () => {
-      refreshWardrobes();
-    };
-    window.addEventListener("focus", onFocus);
+    if (profile.isPaired === false) return;
 
-    const supabase = getSupabaseBrowser();
-    let pollTimer: number | null = null;
-    if (!supabase) {
-      pollTimer = window.setInterval(() => {
-        refreshWardrobes();
-      }, 5000);
+    let cancelled = false;
+
+    async function sendHeartbeat() {
+      if (cancelled || document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/presence", {
+          method: "POST",
+          cache: "no-store",
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          partnerOnline?: boolean;
+          latestIncomingPing?: {
+            id: string;
+            sender_key: PartnerKey;
+            emoji: string;
+            label: string;
+            expression: MascotExpression;
+            created_at: string;
+          } | null;
+        };
+
+        if (typeof data.partnerOnline === "boolean") {
+          setPartnerOnline(data.partnerOnline);
+        }
+
+        const p = data.latestIncomingPing;
+        if (p && !seenPingIdsRef.current.has(p.id)) {
+          seenPingIdsRef.current.add(p.id);
+          const createdMs = new Date(p.created_at).getTime();
+          // Only trigger live animation for pings sent AFTER this tab opened (or within last 6s)
+          if (createdMs >= mountedAtRef.current - 6000) {
+            const nextBurst: FloatingPingBurst = {
+              id: p.id,
+              senderRole: profile.partnerRole,
+              senderName: profile.partnerName,
+              receiverRole: profile.role,
+              receiverName: profile.name,
+              emoji: p.emoji || "🥺",
+              label: p.label || "Kangen",
+              expression: p.expression || "03-kangen",
+            };
+            if (document.visibilityState === "visible") {
+              triggerLocalPingBurst(nextBurst);
+            }
+            pingListeners.current.forEach((cb) => cb(nextBurst));
+          }
+        }
+      } catch {
+        // ignore transient network errors
+      }
     }
 
+    function handleVisibility() {
+      if (document.visibilityState === "visible") {
+        sendHeartbeat();
+        refreshWardrobes();
+      } else {
+        fetch("/api/presence", { method: "DELETE", keepalive: true }).catch(() => {});
+      }
+    }
+
+    function handleUnload() {
+      fetch("/api/presence", { method: "DELETE", keepalive: true }).catch(() => {});
+    }
+
+    sendHeartbeat();
+    const hbTimer = window.setInterval(sendHeartbeat, 2000);
+    const wardrobeTimer = window.setInterval(refreshWardrobes, 5000);
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("beforeunload", handleUnload);
+
     return () => {
-      window.removeEventListener("focus", onFocus);
-      if (pollTimer !== null) window.clearInterval(pollTimer);
+      cancelled = true;
+      window.clearInterval(hbTimer);
+      window.clearInterval(wardrobeTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("beforeunload", handleUnload);
     };
-  }, [refreshWardrobes]);
+  }, [
+    profile.isPaired,
+    profile.name,
+    profile.partnerName,
+    profile.partnerRole,
+    profile.role,
+    refreshWardrobes,
+    triggerLocalPingBurst,
+  ]);
 
   useEffect(() => {
     const supabase = getSupabaseBrowser();
@@ -205,9 +308,13 @@ export function CoupleProvider({
           expression?: MascotExpression;
         };
 
+        const burstId = p.id || String(Date.now());
+        if (seenPingIdsRef.current.has(burstId)) return;
+        seenPingIdsRef.current.add(burstId);
+
         const sentByMe = p.sender_key === profile.partnerKey;
         const nextBurst: FloatingPingBurst = {
-          id: p.id || String(Date.now()),
+          id: burstId,
           senderRole: sentByMe ? profile.role : profile.partnerRole,
           senderName: p.sender_name || (sentByMe ? profile.name : profile.partnerName),
           receiverRole: sentByMe ? profile.partnerRole : profile.role,
@@ -270,6 +377,8 @@ export function CoupleProvider({
         pendingDeleteCount,
         myWardrobe,
         partnerWardrobe,
+        wardrobeReady,
+        isPingAnimating: burst !== null,
         refreshWardrobes,
         updateMyWardrobeLocal,
         refreshPendingCount,

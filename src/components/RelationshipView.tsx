@@ -161,103 +161,101 @@ export function RelationshipView() {
   const isSolo = profile.isPaired === false;
 
   return (
-    <div className="space-y-10 pb-12">
+    <div className="space-y-12 pb-16">
       {/* MODE SOLO (Jomblo bisa langsung pakai ruang pribadi & connect kapan saja!) */}
       {isSolo ? (
         <>
-          <section className="clay-tray">
-            <div className="clay-surface p-6 sm:p-10">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#f5f3ee] px-3 py-1 text-xs font-semibold text-[#4a4742]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#9c4c61]" />
-                  Mode Solo · Ruang Pribadi
-                </span>
+          <section className="clay-surface p-8 sm:p-11">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="pill-well-lily inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-[#9c4c61]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Ruang Pribadi
+              </span>
 
-                <button
-                  type="button"
-                  onClick={() => setWardrobeOpen(true)}
-                  className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
-                >
-                  <Shirt className="h-3.5 w-3.5" />
-                  Wardrobe & Outfit
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setWardrobeOpen(true)}
+                className="pill-lily inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+              >
+                <Shirt className="h-3.5 w-3.5" />
+                Wardrobe
+              </button>
+            </div>
 
-              <h1 className="font-display mt-4 text-3xl font-bold leading-[1.06] text-[#111111] sm:text-5xl">
-                Hai {profile.name},
-                <br />
-                selamat datang di ruangmu.
-              </h1>
+            <h1 className="font-display mt-6 text-3xl font-bold leading-[1.1] text-[#181617] sm:text-5xl">
+              Hai {profile.name},
+              <br />
+              selamat datang.
+            </h1>
 
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5c5954]">
-                Pakai catatan, galeri, kirim lagu publik, dan kustomisasi avatar sepuasnya. Nanti kalau sudah punya pasangan, tinggal hubungkan kapan saja!
-              </p>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#5f5b58]">
+              Pilih aktivitas di bawah. Kalau sudah punya pasangan, kamu bisa hubungkan kapan saja.
+            </p>
 
-              {/* 3 Zero-Tutorial Quick Action Cards */}
-              <div className="mt-7 grid gap-3 sm:grid-cols-3">
-                <Link
-                  href="/catatan"
-                  className="group rounded-2xl border border-[#ece9e2] bg-[#faf9f6] p-4 transition-colors hover:border-[#111111] hover:bg-white"
-                >
-                  <BookHeart className="h-5 w-5 text-[#9c4c61]" />
-                  <p className="font-display mt-2.5 text-sm font-bold text-[#111111]">
-                    Catatan Pribadi
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#6e6a64]">
-                    Tulis jurnal & mood harian (+15 koin)
-                  </p>
-                </Link>
+            {/* 3 Airy Zero-Tutorial Quick Action Cards */}
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <Link
+                href="/catatan"
+                className="pill-well group p-6 transition-transform hover:-translate-y-0.5"
+              >
+                <BookHeart className="h-5 w-5 text-[#9c4c61]" />
+                <p className="font-display mt-3.5 text-base font-bold text-[#181617]">
+                  Catatan
+                </p>
+                <p className="mt-1 text-xs text-[#6e6a64]">
+                  Tulis cerita & mood harian
+                </p>
+              </Link>
 
-                <Link
-                  href="/galeri"
-                  className="group rounded-2xl border border-[#ece9e2] bg-[#faf9f6] p-4 transition-colors hover:border-[#111111] hover:bg-white"
-                >
-                  <Images className="h-5 w-5 text-[#2f573a]" />
-                  <p className="font-display mt-2.5 text-sm font-bold text-[#111111]">
-                    Galeri Ber-folder
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#6e6a64]">
-                    Simpan foto kenangan rapi (+20 koin)
-                  </p>
-                </Link>
+              <Link
+                href="/galeri"
+                className="pill-well group p-6 transition-transform hover:-translate-y-0.5"
+              >
+                <Images className="h-5 w-5 text-[#2f573a]" />
+                <p className="font-display mt-3.5 text-base font-bold text-[#181617]">
+                  Galeri
+                </p>
+                <p className="mt-1 text-xs text-[#6e6a64]">
+                  Simpan foto rapi per folder
+                </p>
+              </Link>
 
-                <Link
-                  href="/lagu"
-                  className="group rounded-2xl border border-[#ece9e2] bg-[#faf9f6] p-4 transition-colors hover:border-[#111111] hover:bg-white"
-                >
-                  <Music2 className="h-5 w-5 text-[#111111]" />
-                  <p className="font-display mt-2.5 text-sm font-bold text-[#111111]">
-                    Kirim Lagu Publik
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#6e6a64]">
-                    Kirim lagu ke seseorang atau cari namamu
-                  </p>
-                </Link>
-              </div>
+              <Link
+                href="/lagu"
+                className="pill-well group p-6 transition-transform hover:-translate-y-0.5"
+              >
+                <Music2 className="h-5 w-5 text-[#181617]" />
+                <p className="font-display mt-3.5 text-base font-bold text-[#181617]">
+                  Kirim Lagu
+                </p>
+                <p className="mt-1 text-xs text-[#6e6a64]">
+                  Pesan lagu di ruang publik
+                </p>
+              </Link>
             </div>
           </section>
 
           {/* Inviting Couple Upgrade Banner */}
           <section className="clay-tray-lily">
-            <div className="clay-surface flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8">
-              <div className="max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#fdf2f5] px-2.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
-                  <HeartHandshake className="h-3.5 w-3.5" />
-                  Opsional · Kapan Saja Siap
+            <div className="clay-surface flex flex-wrap items-center justify-between gap-5 p-7 sm:p-9">
+              <div className="max-w-lg">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9c4c61]">
+                  <HeartHandshake className="h-4 w-4" />
+                  Opsional
                 </span>
-                <h2 className="font-display mt-2.5 text-2xl font-bold text-[#111111]">
-                  Sudah punya pasangan? Hubungkan sekarang.
+                <h2 className="font-display mt-1.5 text-2xl font-bold text-[#181617]">
+                  Sudah punya pasangan?
                 </h2>
-                <p className="mt-1 text-sm text-[#5c5954]">
-                  Tukar 1 Kode Pasangan untuk membuka counter Lama Hubungan, Sinyal Kangen interaktif, AI Pet pasangan, dan item Limited seperti Ring Halo Emas 1 Tahun.
+                <p className="mt-1.5 text-sm text-[#5f5b58]">
+                  Tukar Kode Pasangan untuk membuka counter waktu, sinyal kangen, dan AI Pet berdua.
                 </p>
               </div>
 
               <Link
                 href="/profil"
-                className="clay-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm"
+                className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
               >
-                Hubungkan Pasangan
+                Hubungkan
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -265,255 +263,235 @@ export function RelationshipView() {
         </>
       ) : (
         <>
-          {/* Clay Editorial Header + Live Counter */}
-          <section className="clay-tray">
-        <div className="clay-surface p-6 sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl bg-[#f5f3ee] px-3 py-1 text-xs font-semibold text-[#4a4742]">
-              <CalendarHeart className="h-3.5 w-3.5 text-[#111111]" />
-              Sejak {formatShortDate(new Date(profile.startDate))} ·{" "}
-              <span className="font-mono-code text-[#111111]">
-                {duration.totalDays.toLocaleString("id-ID")} hari
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setWardrobeOpen(true)}
-              className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
-            >
-              <Shirt className="h-3.5 w-3.5" />
-              Wardrobe & Outfit
-            </button>
-          </div>
-
-          <h1 className="font-display mt-4 text-3xl font-bold leading-[1.06] text-[#111111] sm:text-5xl">
-            Hai {profile.name},
-            <br />
-            ini waktu kita berdua.
-          </h1>
-
-          <p className="mt-3 text-sm leading-relaxed text-[#5c5954]">
-            {partnerOnline
-              ? `${profile.partnerName} lagi online bareng kamu sekarang.`
-              : `Karaktermu aktif jalan-jalan & memanjat di tepi layar—bisa kamu angkat juga!`}
-          </p>
-
-          {/* Live Counter Grid (also interactive solid platforms for the character!) */}
-          <div className="mt-7 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
-            {counterBlocks.map((block) => (
-              <div
-                key={block.label}
-                data-shimeji-platform={`counter-${block.label}`}
-                className="rounded-2xl border border-[#ece9e2] bg-[#faf9f6] px-2 py-3.5 text-center"
-              >
-                <div className="font-mono-code text-2xl font-bold tabular-nums text-[#111111] sm:text-3xl">
-                  {String(block.value).padStart(2, "0")}
-                </div>
-                <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#7d7972]">
-                  {block.label}
-                </div>
+          {/* Airy Header + Soft Tactile Counter Capsules */}
+          <section className="clay-surface p-8 sm:p-11">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="pill-well inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#5f5b58]">
+                <CalendarHeart className="h-3.5 w-3.5 text-[#9c4c61]" />
+                <span>Sejak {formatShortDate(new Date(profile.startDate))}</span>
+                <span className="text-[#cbc6c0]">·</span>
+                <span className="font-mono-code text-[#181617]">
+                  {duration.totalDays.toLocaleString("id-ID")} hari
+                </span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Kirim Sinyal Kangen & Emoji (Clay Nested Tray + Character A -> B Stage) */}
-      <section className="clay-tray-lily">
-        <div className="clay-surface p-6 sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#fdf2f5] px-2.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Animasi & Notifikasi HP
-              </span>
-              <h2 className="font-display mt-2.5 text-2xl font-bold text-[#111111]">
-                Kirim Sinyal Kangen ke {profile.partnerName}
-              </h2>
-              <p className="mt-1 text-sm text-[#5c5954]">
-                Karaktermu langsung berlari ke {profile.partnerName} secara realtime + masuk jadi notifikasi HP.
-              </p>
-            </div>
-          </div>
-
-          {/* Subtle Delivery Status (Live Animation if Online vs Push Notif Only if Offline) */}
-          {pingFeedback && (
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#ece9e2] bg-[#faf9f6] px-3.5 py-2 text-xs font-semibold text-[#4a4742]">
-              <BellRing className="h-3.5 w-3.5 text-[#9c4c61]" />
-              <span>{pingFeedback}</span>
-            </div>
-          )}
-
-          {/* Clay-style Crisp Action Grid */}
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {PING_PRESETS.map((preset) => (
-              <motion.button
-                key={preset.id}
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
-                disabled={sendingId !== null}
-                onClick={() => handleSendPing(preset)}
-                className="group flex items-center justify-between rounded-2xl border border-[#e8e5df] bg-[#faf9f6] px-4 py-3.5 text-left transition-colors hover:border-[#e6beca] hover:bg-[#fdf2f5] disabled:opacity-50"
+                onClick={() => setWardrobeOpen(true)}
+                className="pill-lily inline-flex items-center gap-2 px-5 py-2.5 text-xs"
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{preset.emoji}</span>
-                  <div>
-                    <p className="font-display text-sm font-bold text-[#111111]">
-                      {preset.label}
-                    </p>
-                    <p className="text-[11px] text-[#7a7670]">
-                      Kirim ke {profile.partnerName}
-                    </p>
+                <Shirt className="h-3.5 w-3.5" />
+                Wardrobe
+              </button>
+            </div>
+
+            <h1 className="font-display mt-6 text-3xl font-bold leading-[1.1] text-[#181617] sm:text-5xl">
+              Hai {profile.name},
+              <br />
+              ini waktu kita berdua.
+            </h1>
+
+            <p className="mt-3 text-sm text-[#5f5b58]">
+              {partnerOnline
+                ? `${profile.partnerName} sedang online bareng kamu sekarang.`
+                : `Menghitung setiap detik bersama ${profile.partnerName}.`}
+            </p>
+
+            {/* Live Counter Grid — soft white inner-shadow capsules */}
+            <div className="mt-8 grid grid-cols-3 gap-3.5 sm:grid-cols-6">
+              {counterBlocks.map((block) => (
+                <div
+                  key={block.label}
+                  data-shimeji-platform={`counter-${block.label}`}
+                  className="pill-well px-3 py-4 text-center"
+                >
+                  <div className="font-mono-code text-2xl font-bold tabular-nums text-[#181617] sm:text-3xl">
+                    {String(block.value).padStart(2, "0")}
+                  </div>
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#8a857f]">
+                    {block.label}
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#a39f98] transition-transform group-hover:translate-x-0.5 group-hover:text-[#111111]" />
-              </motion.button>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
 
-          {/* Recent Pings */}
-          {pings.length > 0 && (
-            <div className="mt-5 rounded-2xl bg-[#f5f3ee] p-4">
-              <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6e6a64]">
-                <Clock className="h-3.5 w-3.5" />
-                Sinyal Terakhir
-              </p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {pings.slice(0, 4).map((p) => {
-                  const senderName =
-                    p.sender_key === profile.partnerKey
-                      ? profile.name
-                      : profile.partnerName;
-                  return (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs text-[#3b3936]"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="text-base">{p.emoji}</span>
-                        <span>
-                          <strong>{senderName}</strong> kirim{" "}
-                          <span className="font-semibold text-[#111111]">
-                            {p.label}
+          {/* Kirim Sinyal Kangen — ultra-clean tactile pill buttons */}
+          <section className="clay-tray-lily">
+            <div className="clay-surface p-7 sm:p-9">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-[#181617]">
+                    Kirim Sinyal ke {profile.partnerName}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#5f5b58]">
+                    Ketuk salah satu untuk kirim animasi langsung atau notifikasi HP.
+                  </p>
+                </div>
+              </div>
+
+              {/* Reserved height status slot so clicking a button NEVER shifts button positions! */}
+              <div className="mt-4 min-h-[36px]">
+                {pingFeedback && (
+                  <div className="pill-well-lily inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#7a354a]">
+                    <BellRing className="h-3.5 w-3.5" />
+                    <span>{pingFeedback}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Tactile Capsule Action Grid */}
+              <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+                {PING_PRESETS.map((preset, idx) => (
+                  <motion.button
+                    key={preset.id}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    disabled={sendingId !== null}
+                    onClick={() => handleSendPing(preset)}
+                    className={`${
+                      idx % 2 === 0 ? "pill-lily" : "pill-white"
+                    } flex items-center justify-center gap-2.5 px-5 py-4 text-sm disabled:opacity-50`}
+                  >
+                    <span className="text-xl">{preset.emoji}</span>
+                    <span className="font-display font-bold">{preset.label}</span>
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* Recent Pings — compact & quiet */}
+              {pings.length > 0 && (
+                <div className="mt-7 border-t border-[#f2ece6] pt-5">
+                  <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8a857f]">
+                    <Clock className="h-3.5 w-3.5" />
+                    Terakhir Dikirim
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {pings.slice(0, 4).map((p) => {
+                      const senderName =
+                        p.sender_key === profile.partnerKey
+                          ? profile.name
+                          : profile.partnerName;
+                      return (
+                        <div
+                          key={p.id}
+                          className="pill-well inline-flex items-center gap-2 px-3.5 py-2 text-xs text-[#3b3936]"
+                        >
+                          <span>{p.emoji}</span>
+                          <span>
+                            <strong>{senderName}</strong> · {p.label}
                           </span>
+                          <span className="text-[11px] text-[#918c87]">
+                            {formatRelativeTime(p.created_at)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Bottom 2-Column Airy Summary Cards */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="clay-surface flex h-full flex-col justify-between p-7 sm:p-8">
+              <div>
+                <span className="inline-block rounded-full bg-[#eff5f0] px-3.5 py-1 text-[11px] font-semibold text-[#2f573a]">
+                  Momen Berikutnya
+                </span>
+                <h2 className="font-display mt-4 flex items-center gap-2 text-2xl font-bold text-[#181617]">
+                  {duration.isAnniversaryToday ? (
+                    <>
+                      <PartyPopper className="h-5 w-5 text-[#9c4c61]" />
+                      Selamat Anniversary!
+                    </>
+                  ) : duration.isMensiversaryToday ? (
+                    <>
+                      <Flower2 className="h-5 w-5 text-[#9c4c61]" />
+                      Selamat Mensiversary!
+                    </>
+                  ) : (
+                    `Bulan ke-${duration.nextMensiversaryCount}`
+                  )}
+                </h2>
+                <p className="mt-2 text-sm text-[#5f5b58]">
+                  {duration.daysUntilNextMensiversary === 0
+                    ? "Hari spesial kita jatuh tepat hari ini."
+                    : `${duration.daysUntilNextMensiversary} hari lagi menuju ${formatShortDate(
+                        duration.nextMensiversaryDate
+                      )}.`}
+                </p>
+              </div>
+
+              <div className="pill-well mt-7 flex items-center justify-between px-5 py-3.5">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#5f5b58]">
+                  <Flower2 className="h-4 w-4 text-[#9c4c61]" />
+                  Tumbuh bareng
+                </span>
+                {myAvatarMode === "original" && partnerAvatarMode === "original" ? (
+                  <img
+                    src="/mascot/couple.png"
+                    alt="Couple"
+                    className="pixelated h-10 w-auto"
+                  />
+                ) : (
+                  <div className="flex items-end -space-x-3">
+                    <LayeredAvatar
+                      equipped={myOutfit}
+                      role={profile.role}
+                      size="xs"
+                    />
+                    <LayeredAvatar
+                      equipped={partnerOutfit}
+                      role={profile.partnerRole}
+                      size="xs"
+                      flipLeft
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="clay-surface p-7 sm:p-8">
+              <span className="inline-block rounded-full bg-[#fdf3f7] px-3.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
+                Milestone
+              </span>
+              <h2 className="font-display mt-4 text-2xl font-bold text-[#181617]">
+                Jejak Langkah Kita
+              </h2>
+
+              <div className="mt-5 space-y-4">
+                {milestones.map((m) => {
+                  const reached = duration.totalDays >= m.days;
+                  const pct = Math.min(
+                    100,
+                    Math.round((duration.totalDays / m.days) * 100)
+                  );
+                  return (
+                    <div key={m.days} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#181617]">
+                          {m.label}
                         </span>
-                      </span>
-                      <span className="text-[11px] text-[#8a867f]">
-                        {formatRelativeTime(p.created_at)}
-                      </span>
+                        <span className="font-mono-code text-[11px] text-[#7a7570]">
+                          {reached ? "Tercapai" : `${pct}%`}
+                        </span>
+                      </div>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-[#f3efea] shadow-inner">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            reached ? "bg-[#5b8e68]" : "bg-[#f1b3cb]"
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
                   );
                 })}
               </div>
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* Bottom 2-Column Clay Cards: Mensiversary + Milestones */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="clay-tray-sage">
-          <div className="clay-surface flex h-full flex-col justify-between p-6">
-            <div>
-              <span className="inline-block rounded-lg bg-[#eef4ef] px-2.5 py-1 text-[11px] font-semibold text-[#2f573a]">
-                Momen Berikutnya
-              </span>
-              <h2 className="font-display mt-3 flex items-center gap-2 text-2xl font-bold text-[#111111]">
-                {duration.isAnniversaryToday ? (
-                  <>
-                    <PartyPopper className="h-5 w-5 text-[#9c4c61]" />
-                    Selamat Anniversary Hari Ini!
-                  </>
-                ) : duration.isMensiversaryToday ? (
-                  <>
-                    <Flower2 className="h-5 w-5 text-[#9c4c61]" />
-                    Selamat Mensiversary Hari Ini!
-                  </>
-                ) : (
-                  `Bulan ke-${duration.nextMensiversaryCount} Kita`
-                )}
-              </h2>
-              <p className="mt-1.5 text-sm text-[#5c5954]">
-                {duration.daysUntilNextMensiversary === 0
-                  ? "Hari spesial kita jatuh tepat hari ini."
-                  : `${duration.daysUntilNextMensiversary} hari lagi menuju ${formatShortDate(
-                      duration.nextMensiversaryDate
-                    )}.`}
-              </p>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#f5f3ee] px-4 py-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a4742]">
-                <Flower2 className="h-4 w-4 text-[#9c4c61]" />
-                Tetap tumbuh bareng seperti bunga lily
-              </span>
-              {myAvatarMode === "original" && partnerAvatarMode === "original" ? (
-                <img
-                  src="/mascot/couple.png"
-                  alt="Couple"
-                  className="pixelated h-10 w-auto"
-                />
-              ) : (
-                <div className="flex items-end -space-x-3">
-                  <LayeredAvatar
-                    equipped={myOutfit}
-                    role={profile.role}
-                    size="xs"
-                  />
-                  <LayeredAvatar
-                    equipped={partnerOutfit}
-                    role={profile.partnerRole}
-                    size="xs"
-                    flipLeft
-                  />
-                </div>
-              )}
-            </div>
           </div>
-        </div>
-
-        <div className="clay-tray">
-          <div className="clay-surface p-6">
-            <span className="inline-block rounded-lg bg-[#fdf2f5] px-2.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
-              Jejak Langkah
-            </span>
-            <h2 className="font-display mt-3 text-2xl font-bold text-[#111111]">
-              Milestone Kita
-            </h2>
-
-            <div className="mt-4 space-y-3">
-              {milestones.map((m) => {
-                const reached = duration.totalDays >= m.days;
-                const pct = Math.min(
-                  100,
-                  Math.round((duration.totalDays / m.days) * 100)
-                );
-                return (
-                  <div key={m.days} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#111111]">
-                        {m.label}
-                      </span>
-                      <span className="font-mono-code text-[11px] text-[#6e6a64]">
-                        {reached ? "Tercapai" : `${pct}%`}
-                      </span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[#f0ede7]">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          reached ? "bg-[#3f6f4c]" : "bg-[#e3a3b6]"
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
         </>
       )}
       {/* Wardrobe & Milestone Shop Modal */}

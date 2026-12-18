@@ -141,88 +141,123 @@ export function NotesView() {
     await fetchNotes();
   }
 
+  const isSolo = profile.isPaired === false;
+
   const filteredNotes = notes.filter((n) => {
+    if (isSolo && n.author_key !== profile.partnerKey) return false;
     if (filter === "mine") return n.author_key === profile.partnerKey;
     if (filter === "partner") return n.author_key !== profile.partnerKey;
     if (filter === "pinned") return n.is_pinned;
     return true;
   });
 
+  const filterTabs = isSolo
+    ? [
+        { id: "all", label: "Semua" },
+        { id: "pinned", label: "Disematkan" },
+      ]
+    : [
+        { id: "all", label: "Semua" },
+        { id: "pinned", label: "Disematkan" },
+        { id: "mine", label: `Dari ${profile.name}` },
+        { id: "partner", label: `Dari ${profile.partnerName}` },
+      ];
+
   return (
-    <div className="space-y-8 pb-12">
-      {/* Clay Editorial Header */}
+    <div className="space-y-9 pb-16">
+      {/* Airy Editorial Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-block rounded-lg bg-[#f5f3ee] px-2.5 py-1 text-[11px] font-semibold text-[#5c5954]">
-            Realtime Notes
+          <span className="pill-well-lily inline-block px-3.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
+            {isSolo ? "Jurnal Pribadi" : "Realtime Berdua"}
           </span>
-          <h1 className="font-display mt-2 text-3xl font-bold text-[#111111] sm:text-4xl">
-            Catatan Berdua
+          <h1 className="font-display mt-3 text-3xl font-bold text-[#181617] sm:text-4xl">
+            {isSolo ? "Catatan Pribadi" : "Catatan Berdua"}
           </h1>
-          <p className="mt-1 text-sm text-[#5c5954]">
-            Surat kecil, daftar kencan, dan pengingat manis yang langsung muncul di layar pasangan.
+          <p className="mt-1.5 max-w-xl text-sm text-[#5f5b58]">
+            {isSolo
+              ? "Tulis cerita harian, ide, dan mood pribadimu. Otomatis berubah jadi Catatan Berdua saat terhubung dengan pasangan."
+              : `Surat kecil, daftar kencan, dan pengingat manis yang langsung muncul di layar ${profile.partnerName}.`}
           </p>
         </div>
 
         <button
           type="button"
           onClick={openNewModal}
-          className="clay-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+          className="pill-lily inline-flex items-center gap-2 px-6 py-3 text-sm"
         >
           <Plus className="h-4 w-4" />
           Tulis Catatan
         </button>
       </div>
 
-      {/* Clay Horizontal Pill Filter */}
-      <div className="flex flex-wrap gap-2">
-        {[
-          { id: "all", label: "Semua" },
-          { id: "pinned", label: "Disematkan" },
-          { id: "mine", label: `Dari ${profile.name}` },
-          { id: "partner", label: `Dari ${profile.partnerName}` },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setFilter(tab.id as typeof filter)}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-              filter === tab.id
-                ? "bg-[#f3c6d3] text-[#111111]"
-                : "bg-[#f5f3ee] text-[#5c5954] hover:bg-[#eae7df] hover:text-[#111111]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Silky Shared-Track Sliding Filter Tabs */}
+      <div className="pill-well inline-flex flex-wrap items-center gap-1 rounded-full p-1.5">
+        {filterTabs.map((tab) => {
+          const active = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id as typeof filter)}
+              className="relative rounded-full px-5 py-2 text-xs font-semibold transition-colors duration-200"
+            >
+              {active && (
+                <motion.span
+                  layoutId="notes-filter-pill"
+                  transition={{
+                    type: "spring",
+                    stiffness: 350,
+                    damping: 31,
+                    mass: 0.72,
+                  }}
+                  className="pill-lily-indicator absolute inset-0 z-0"
+                />
+              )}
+              <span
+                className={`relative z-10 transition-colors duration-200 ${
+                  active
+                    ? "text-[#24141b]"
+                    : "text-[#5f5b58] hover:text-[#181617]"
+                }`}
+              >
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Notes Grid */}
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-44 animate-pulse rounded-2xl border border-[#ece9e2] bg-[#f7f6f2]"
+              className="h-44 animate-pulse rounded-[28px] bg-white/80 shadow-xs"
             />
           ))}
         </div>
       ) : filteredNotes.length === 0 ? (
-        <div className="clay-tray">
-          <div className="clay-surface flex flex-col items-center px-6 py-14 text-center">
-            <InteractiveMascot
-              mode={profile.role}
-              expression="03-kangen"
-              size="md"
-              initialBubble="Tulis sesuatu buat dia yuk!"
-            />
-            <p className="font-display mt-4 text-lg font-bold text-[#111111]">
-              Belum ada catatan di sini
-            </p>
-            <p className="mt-1 text-xs text-[#6e6a64]">
-              Klik tombol &ldquo;Tulis Catatan&rdquo; untuk meninggalkan pesan manis.
-            </p>
-          </div>
+        <div className="clay-surface flex flex-col items-center px-6 py-16 text-center">
+          <InteractiveMascot
+            mode={profile.role}
+            expression={isSolo ? "01-happy" : "03-kangen"}
+            size="md"
+            initialBubble={
+              isSolo
+                ? "Yuk tulis catatan pertamamu!"
+                : `Tulis sesuatu buat ${profile.partnerName} yuk!`
+            }
+          />
+          <p className="font-display mt-4 text-lg font-bold text-[#181617]">
+            Belum ada catatan di sini
+          </p>
+          <p className="mt-1 text-xs text-[#6e6a64]">
+            {isSolo
+              ? 'Klik tombol "Tulis Catatan" untuk mulai menulis jurnal harianmu.'
+              : 'Klik tombol "Tulis Catatan" untuk meninggalkan pesan manis.'}
+          </p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

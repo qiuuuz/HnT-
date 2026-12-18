@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "canvas": {
+    "logicalWidth": 60,
+    "logicalHeight": 40,
+    "pixelScale": 10,
+    "outputWidth": 600,
+    "outputHeight": 400,
+    "baselineLogicalY": 38,
+    "defaultLayout": "sender-left-facing-right, receiver-right-facing-left",
+    "renderingHint": "pixelated"
+  },
+  "particles": {
+    "canvas": { "logicalWidth": 8, "logicalHeight": 8, "pixelScale": 10, "outputWidth": 80, "outputHeight": 80 },
+    "assets": {
+      "heart": "/mascot/animations/particles/heart.png",
+      "lily-petal": "/mascot/animations/particles/lily-petal.png",
+      "sparkle": "/mascot/animations/particles/sparkle.png",
+      "zzz": "/mascot/animations/particles/zzz.png",
+      "music-note": "/mascot/animations/particles/music-note.png"
+    }
+  },
+  "interactions": {
+    "peluk": {
+      "label": "Peluk",
+      "fps": 4,
+      "loop": false,
+      "holdLastFrameMs": 1400,
+      "frames": [
+        "/mascot/animations/interactions/peluk/peluk-1.png",
+        "/mascot/animations/interactions/peluk/peluk-2.png",
+        "/mascot/animations/interactions/peluk/peluk-3.png"
+      ],
+      "recommendedParticles": ["heart", "lily-petal"],
+      "modularClip": "peluk",
+      "recommendedExpression": "love"
+    },
+    "kangen": {
+      "label": "Kangen",
+      "fps": 3,
+      "loop": false,
+      "holdLastFrameMs": 1400,
+      "frames": [
+        "/mascot/animations/interactions/kangen/kangen-1.png",
+        "/mascot/animations/interactions/kangen/kangen-2.png",
+        "/mascot/animations/interactions/kangen/kangen-3.png"
+      ],
+      "recommendedParticles": ["heart", "lily-petal"],
+      "modularClip": "kangen",
+      "recommendedExpression": "kangen"
+    },
+    "sayang": {
+      "label": "Sayang",
+      "fps": 4,
+      "loop": false,
+      "holdLastFrameMs": 1400,
+      "frames": [
+        "/mascot/animations/interactions/sayang/sayang-1.png",
+        "/mascot/animations/interactions/sayang/sayang-2.png",
+        "/mascot/animations/interactions/sayang/sayang-3.png"
+      ],
+      "recommendedParticles": ["heart"],
+      "modularClip": "sayang",
+      "recommendedExpression": "kiss"
+    },
+    "semangat": {
+      "label": "Semangat",
+      "fps": 5,
+      "loop": true,
+      "holdLastFrameMs": 900,
+      "frames": [
+        "/mascot/animations/interactions/semangat/semangat-1.png",
+        "/mascot/animations/interactions/semangat/semangat-2.png",
+        "/mascot/animations/interactions/semangat/semangat-3.png"
+      ],
+      "recommendedParticles": ["sparkle"],
+      "modularClip": "semangat",
+      "recommendedExpression": "excited"
+    },
+    "hehe": {
+      "label": "Hehe",
+      "fps": 5,
+      "loop": true,
+      "holdLastFrameMs": 900,
+      "frames": [
+        "/mascot/animations/interactions/hehe/hehe-1.png",
+        "/mascot/animations/interactions/hehe/hehe-2.png",
+        "/mascot/animations/interactions/hehe/hehe-3.png"
+      ],
+      "recommendedParticles": ["music-note", "sparkle"],
+      "modularClip": "hehe",
+      "recommendedExpression": "laugh"
+    },
+    "istirahat": {
+      "label": "Istirahat",
+      "fps": 2,
+      "loop": false,
+      "holdLastFrameMs": 2000,
+      "frames": [
+        "/mascot/animations/interactions/istirahat/istirahat-1.png",
+        "/mascot/animations/interactions/istirahat/istirahat-2.png",
+        "/mascot/animations/interactions/istirahat/istirahat-3.png"
+      ],
+      "recommendedParticles": ["zzz"],
+      "modularClip": "istirahat",
+      "recommendedExpression": "sleepy"
+    }
+  }
+}

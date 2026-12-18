@@ -154,41 +154,80 @@ export function ShimejiSpriteCanvas({
             tilt: 0,
           };
         case "wave": {
-          const idx = Math.floor(nowSec * 5.0) % 2;
+          const idx = Math.floor(nowSec * 5.2) % 2;
           const file: ActionFile = idx === 0 ? "11-wave-1" : "12-wave-2";
-          const bobY = Math.sin(nowSec * 3.5) * 1.2;
-          return { src: actionUrl(file), bobY, scaleX: 1, scaleY: 1, tilt: 0 };
-        }
-        case "sit": {
-          const bobY = Math.sin(nowSec * 2.2) * 0.8;
-          return { src: actionUrl("13-sit"), bobY, scaleX: 1, scaleY: 1, tilt: 0 };
-        }
-        case "sleep": {
-          const breath = Math.sin(nowSec * 1.8) * 0.02;
+          // Feet stay firmly planted; lively subtle torso sway & breath
+          const breath = Math.sin(nowSec * 4.2) * 0.018;
+          const tilt = Math.sin(nowSec * 5.2) * 0.025;
           return {
-            src: `/mascot/${r}/10-sleepy.png?v=3`,
-            bobY: 3 + Math.sin(nowSec * 1.8) * 1.0,
-            scaleX: 1 + breath,
-            scaleY: 1 - breath,
-            tilt: 0.04,
-          };
-        }
-        case "express": {
-          const breath = Math.sin(nowSec * 2.8) * 0.025;
-          return {
-            src: `/mascot/${r}/${exp}.png?v=3`,
-            bobY: Math.sin(nowSec * 2.8) * 1.5,
+            src: actionUrl(file),
+            bobY: 0,
             scaleX: 1 - breath * 0.5,
             scaleY: 1 + breath,
+            tilt,
+          };
+        }
+        case "sit": {
+          // Grounded sitting: calm slow breathing anchored at seat, zero floating
+          const breath = (Math.sin(nowSec * 2.0) * 0.5 + 0.5) * 0.024;
+          return {
+            src: actionUrl("13-sit"),
+            bobY: 0,
+            scaleX: 1 + breath * 0.45,
+            scaleY: 1 - breath * 0.6,
             tilt: 0,
           };
         }
+        case "sleep": {
+          // Deep slow sleep breathing anchored at bottom (never floats)
+          const breath = (Math.sin(nowSec * 1.45) * 0.5 + 0.5) * 0.032;
+          return {
+            src: `/mascot/${r}/10-sleepy.png?v=3`,
+            bobY: 2,
+            scaleX: 1 + breath * 0.7,
+            scaleY: 1 - breath * 0.8,
+            tilt: 0.035,
+          };
+        }
+        case "express": {
+          // Grounded expressive breathing & subtle happy pulse (feet planted)
+          const breath = (Math.sin(nowSec * 3.0) * 0.5 + 0.5) * 0.028;
+          return {
+            src: `/mascot/${r}/${exp}.png?v=3`,
+            bobY: 0,
+            scaleX: 1 - breath * 0.4,
+            scaleY: 1 + breath,
+            tilt: Math.sin(nowSec * 1.6) * 0.018,
+          };
+        }
         default: {
-          // Natural idle with periodic quick blink every 3.0 seconds
-          const cycle = nowSec % 3.0;
-          const file: ActionFile = cycle > 2.84 ? "02-blink" : "01-idle";
-          const bobY = Math.sin(nowSec * 2.4) * 1.0;
-          return { src: actionUrl(file), bobY, scaleX: 1, scaleY: 1, tilt: 0 };
+          // Grounded living idle: feet 100% planted (bobY = 0), organic breathing,
+          // natural single & double blink rhythm, and occasional gentle curious lean
+          const blinkCycle = nowSec % 7.4;
+          const isBlinking =
+            (blinkCycle > 2.6 && blinkCycle < 2.74) ||
+            (blinkCycle > 5.9 && blinkCycle < 6.02) ||
+            (blinkCycle > 6.14 && blinkCycle < 6.26);
+          const file: ActionFile = isBlinking ? "02-blink" : "01-idle";
+
+          // Asymmetric organic breathing (anchored at feet -> never floats!)
+          const breathPhase = (Math.sin(nowSec * 2.1) * 0.5 + 0.5);
+          const breath = Math.pow(breathPhase, 1.35) * 0.028;
+
+          // Occasional subtle curious head/body tilt every ~9s
+          const tiltCycle = nowSec % 9.2;
+          let tilt = 0;
+          if (tiltCycle > 3.6 && tiltCycle < 5.0) {
+            tilt = Math.sin(((tiltCycle - 3.6) / 1.4) * Math.PI) * 0.032;
+          }
+
+          return {
+            src: actionUrl(file),
+            bobY: 0,
+            scaleX: 1 - breath * 0.45,
+            scaleY: 1 + breath,
+            tilt,
+          };
         }
       }
     }

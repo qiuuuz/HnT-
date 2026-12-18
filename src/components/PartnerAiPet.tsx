@@ -359,28 +359,28 @@ export function PartnerAiPet({
           )}
         </AnimatePresence>
 
-        {/* Animated Partner Mascot (larger + draggable) */}
+        {/* Animated Partner Mascot (grounded breathing when idle, hops on reply/tap) */}
         <motion.button
           type="button"
           onClick={handlePetTap}
           aria-label={`Pet AI ${petName} (geser untuk memindahkan)`}
           animate={
             listening
-              ? { y: [0, -8, 0], scale: [1, 1.06, 1] }
+              ? { scaleY: [1, 1.06, 0.98, 1], scaleX: [1, 0.96, 1.02, 1], y: 0 }
               : hopKey > 0
                 ? { y: [0, -12, 0, -4, 0], rotate: [0, -4, 4, 0] }
-                : { y: [0, -4, 0] }
+                : { scaleY: [1, 1.03, 1], scaleX: [1, 0.985, 1], y: 0 }
           }
           transition={
             listening
-              ? { duration: 0.9, repeat: Infinity }
+              ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" }
               : hopKey > 0
                 ? { duration: 0.5 }
-                : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
+                : { duration: 2.9, repeat: Infinity, ease: "easeInOut" }
           }
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.95 }}
-          className="cursor-grab focus:outline-none active:cursor-grabbing"
+          className="origin-bottom cursor-grab focus:outline-none active:cursor-grabbing"
         >
           {partnerWardrobe?.avatarMode === "wardrobe" ? (
             <LayeredAvatar

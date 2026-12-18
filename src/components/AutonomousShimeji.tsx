@@ -23,10 +23,11 @@ const SPRITE_SIZE = 76;
 const CANVAS_BOX = SPRITE_SIZE + 24;
 
 function getNavbarBottom(): number {
-  if (typeof document === "undefined") return 88;
+  if (typeof document === "undefined") return 112;
   const header = document.querySelector("header");
-  if (!header) return 88;
-  return Math.max(72, Math.ceil(header.getBoundingClientRect().bottom) + 6);
+  if (!header) return 112;
+  // Add 28px clearance for the speech bubble so the head & bubble NEVER clip behind the sticky navbar
+  return Math.max(96, Math.ceil(header.getBoundingClientRect().bottom) + 28);
 }
 
 /**
@@ -49,11 +50,11 @@ function scanDomPlatforms(minTop: number): PlatformRect[] {
 
   nodes.forEach((el, idx) => {
     const rect = el.getBoundingClientRect();
-    // Skip hidden, tiny, off-screen, or elements above the navbar clearance line
+    // Skip hidden, tiny, off-screen, or platforms where standing on top would clip the character/bubble behind the navbar
     if (
       rect.width < 64 ||
       rect.height < 28 ||
-      rect.top < minTop + 20 ||
+      rect.top < minTop + CANVAS_BOX ||
       rect.top > vh - 20 ||
       rect.right < 20 ||
       rect.left > vw - 20
@@ -75,7 +76,7 @@ function scanDomPlatforms(minTop: number): PlatformRect[] {
 }
 
 export function AutonomousShimeji() {
-  const { profile, myWardrobe } = useCouple();
+  const { profile, myWardrobe, wardrobeReady, isPingAnimating } = useCouple();
   const pathname = usePathname();
   const pageContext: ShimejiPageContext =
     pathname === "/catatan"
@@ -266,8 +267,10 @@ export function AutonomousShimeji() {
       ref={wrapperRef}
       onPointerDown={handleGrab}
       title={`${profile.name} — bisa jalan, panjat kartu, & diangkat!`}
-      className={`fixed left-0 top-0 z-20 cursor-grab touch-none select-none active:cursor-grabbing ${
-        renderMeta.mounted ? "opacity-100" : "opacity-0"
+      className={`fixed left-0 top-0 z-20 cursor-grab touch-none select-none transition-opacity duration-200 active:cursor-grabbing ${
+        renderMeta.mounted && wardrobeReady && !isPingAnimating
+          ? "opacity-100"
+          : "pointer-events-none opacity-0"
       }`}
       style={{ willChange: "transform" }}
     >
@@ -279,7 +282,7 @@ export function AutonomousShimeji() {
               initial={{ opacity: 0, y: 6, scale: 0.88 }}
               animate={{ opacity: 1, y: -2, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.9 }}
-              className="pointer-events-none absolute -top-6 whitespace-nowrap rounded-xl border border-[#e8e5df] bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#111111] shadow-xs"
+              className="pointer-events-none absolute -top-6 whitespace-nowrap rounded-full border border-[#efeae4] bg-white/95 px-3 py-0.5 text-[10px] font-semibold text-[#181617] shadow-xs"
             >
               {renderMeta.bubble}
             </motion.div>

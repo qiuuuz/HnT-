@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Sparkles, X } from "lucide-react";
+import interactionsSpec from "../../public/mascot/animations/interactions/interactions.json";
 import { LayeredAvatar, type AvatarPose } from "@/components/LayeredAvatar";
 import { ShimejiSpriteCanvas } from "@/components/ShimejiSpriteCanvas";
 import { mapExpressionToWardrobeId, type EquippedOutfit } from "@/lib/wardrobe";
@@ -11,12 +12,16 @@ import type { MascotExpression, MascotRole } from "@/types";
 
 export type FloatingPingBurst = PingAnimationData;
 
+type InteractionKey = keyof typeof interactionsSpec.interactions;
+type ParticleKey = keyof typeof interactionsSpec.particles.assets;
+
 interface LiveAppearance {
   avatarMode: "original" | "wardrobe";
   equipped: EquippedOutfit;
 }
 
 interface ActionChoreography {
+  interactionKey: InteractionKey | null;
   approachMs: number;
   senderPoseAfter: AvatarPose;
   receiverPoseAfter: AvatarPose;
@@ -27,108 +32,115 @@ interface ActionChoreography {
   receiverLeanDeg: number;
   replyButton: string;
   receiverReplyText: string;
-  floatingSymbol: string;
+  particles: ParticleKey[];
 }
 
-function getChoreography(label: string, emoji: string): ActionChoreography {
+function getChoreography(label: string): ActionChoreography {
   switch (label) {
     case "Peluk":
       return {
-        approachMs: 950,
-        senderPoseAfter: "idle",
-        receiverPoseAfter: "idle",
+        interactionKey: "peluk",
+        approachMs: 800,
+        senderPoseAfter: "peluk",
+        receiverPoseAfter: "peluk",
         senderExprAfter: "02-love",
         receiverExprAfter: "05-shy",
-        meetDistancePx: 14, // Hug close together!
-        senderLeanDeg: 10,
-        receiverLeanDeg: -10,
+        meetDistancePx: 14,
+        senderLeanDeg: 6,
+        receiverLeanDeg: -6,
         replyButton: "Balas Peluk",
         receiverReplyText: "Peluk balik erat-erat~",
-        floatingSymbol: "🌸",
+        particles: ["heart", "lily-petal"],
       };
     case "Kangen":
       return {
-        approachMs: 850,
-        senderPoseAfter: "wave",
-        receiverPoseAfter: "jump",
+        interactionKey: "kangen",
+        approachMs: 780,
+        senderPoseAfter: "kangen",
+        receiverPoseAfter: "kangen",
         senderExprAfter: "03-kangen",
         receiverExprAfter: "05-shy",
-        meetDistancePx: 42,
-        senderLeanDeg: 4,
-        receiverLeanDeg: -4,
+        meetDistancePx: 34,
+        senderLeanDeg: 3,
+        receiverLeanDeg: -3,
         replyButton: "Kangen juga!",
         receiverReplyText: "Aww kangen banget juga!",
-        floatingSymbol: "🥺",
+        particles: ["heart", "lily-petal"],
       };
     case "Sayang":
       return {
-        approachMs: 900,
-        senderPoseAfter: "jump",
-        receiverPoseAfter: "jump",
+        interactionKey: "sayang",
+        approachMs: 820,
+        senderPoseAfter: "sayang",
+        receiverPoseAfter: "sayang",
         senderExprAfter: "12-kiss",
         receiverExprAfter: "02-love",
-        meetDistancePx: 32,
-        senderLeanDeg: 6,
-        receiverLeanDeg: -6,
+        meetDistancePx: 28,
+        senderLeanDeg: 4,
+        receiverLeanDeg: -4,
         replyButton: "Sayang balik!",
         receiverReplyText: "Sayang kamu banget!",
-        floatingSymbol: "💗",
+        particles: ["heart"],
       };
     case "Semangat":
       return {
-        approachMs: 800,
-        senderPoseAfter: "jump",
-        receiverPoseAfter: "wave",
+        interactionKey: "semangat",
+        approachMs: 760,
+        senderPoseAfter: "semangat",
+        receiverPoseAfter: "semangat",
         senderExprAfter: "09-excited",
         receiverExprAfter: "09-excited",
-        meetDistancePx: 48,
+        meetDistancePx: 40,
         senderLeanDeg: 0,
         receiverLeanDeg: 0,
         replyButton: "Siap semangat!",
         receiverReplyText: "Makasih, jadi semangat lagi!",
-        floatingSymbol: "✨",
+        particles: ["sparkle"],
       };
     case "Hehe":
       return {
-        approachMs: 850,
-        senderPoseAfter: "wave",
-        receiverPoseAfter: "jump",
+        interactionKey: "hehe",
+        approachMs: 780,
+        senderPoseAfter: "hehe",
+        receiverPoseAfter: "hehe",
         senderExprAfter: "16-silly",
         receiverExprAfter: "04-laugh",
-        meetDistancePx: 36,
-        senderLeanDeg: 7,
-        receiverLeanDeg: 8,
+        meetDistancePx: 32,
+        senderLeanDeg: 4,
+        receiverLeanDeg: -4,
         replyButton: "Hihi iseng!",
         receiverReplyText: "Hihi geli tau~",
-        floatingSymbol: "🤭",
+        particles: ["music-note", "sparkle"],
       };
     case "Istirahat":
       return {
-        approachMs: 1050,
-        senderPoseAfter: "sit",
-        receiverPoseAfter: "sit",
+        interactionKey: "istirahat",
+        approachMs: 900,
+        senderPoseAfter: "istirahat",
+        receiverPoseAfter: "istirahat",
         senderExprAfter: "10-sleepy",
         receiverExprAfter: "10-sleepy",
-        meetDistancePx: 26,
-        senderLeanDeg: 3,
-        receiverLeanDeg: -3,
+        meetDistancePx: 22,
+        senderLeanDeg: 2,
+        receiverLeanDeg: -2,
         replyButton: "Siap istirahat",
         receiverReplyText: "Oke, kamu juga istirahat ya~",
-        floatingSymbol: "zZz",
+        particles: ["zzz"],
       };
     default:
       return {
-        approachMs: 900,
+        interactionKey: null,
+        approachMs: 850,
         senderPoseAfter: "wave",
         receiverPoseAfter: "idle",
         senderExprAfter: "02-love",
         receiverExprAfter: "01-happy",
-        meetDistancePx: 38,
+        meetDistancePx: 36,
         senderLeanDeg: 4,
         receiverLeanDeg: -4,
         replyButton: "Balas!",
         receiverReplyText: "Makasih ya!",
-        floatingSymbol: emoji || "💗",
+        particles: ["heart"],
       };
   }
 }
@@ -163,14 +175,84 @@ function CharacterActor({
     );
   }
 
+  const fallbackShimejiPose =
+    pose === "kangen" || pose === "sayang" || pose === "hehe"
+      ? "wave"
+      : pose === "semangat"
+        ? "jump"
+        : pose === "istirahat"
+          ? "sit"
+          : pose === "peluk"
+            ? "express"
+            : pose;
+
   return (
     <ShimejiSpriteCanvas
       role={role}
       expression={expression}
-      pose={pose}
+      pose={fallbackShimejiPose}
       facing={flipLeft ? "left" : "right"}
       size={84}
     />
+  );
+}
+
+/**
+ * Plays the dedicated 600x400 3-frame pixel-art couple interaction sprite from
+ * `public/mascot/animations/interactions/interactions.json` when both partners
+ * are in Original avatar mode.
+ */
+function CoupleInteractionSprite({
+  interactionKey,
+  flipHorizontal,
+}: {
+  interactionKey: InteractionKey;
+  flipHorizontal: boolean;
+}) {
+  const spec = interactionsSpec.interactions[interactionKey];
+  const [frameIdx, setFrameIdx] = useState(0);
+
+  useEffect(() => {
+    setFrameIdx(0);
+    // Preload all frames immediately for 0ms flicker
+    spec.frames.forEach((src) => {
+      const img = new Image();
+      img.src = `${src}?v=${interactionsSpec.version}`;
+    });
+
+    const intervalMs = Math.max(120, Math.round(1000 / Math.max(1, spec.fps)));
+    const timer = window.setInterval(() => {
+      setFrameIdx((prev) => {
+        if (prev + 1 >= spec.frames.length) {
+          return spec.loop ? 0 : prev;
+        }
+        return prev + 1;
+      });
+    }, intervalMs);
+
+    return () => window.clearInterval(timer);
+  }, [interactionKey, spec.fps, spec.frames, spec.loop]);
+
+  const currentSrc = `${spec.frames[frameIdx] || spec.frames[0]}?v=${interactionsSpec.version}`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0.7, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex items-end justify-center"
+    >
+      <img
+        src={currentSrc}
+        alt={spec.label}
+        draggable={false}
+        style={{
+          imageRendering: "pixelated",
+          transform: flipHorizontal ? "scaleX(-1)" : undefined,
+        }}
+        className="pixelated h-[126px] w-[189px] object-contain drop-shadow-[0_10px_18px_rgba(24,22,23,0.14)] sm:h-[144px] sm:w-[216px]"
+      />
+    </motion.div>
   );
 }
 
@@ -192,7 +274,7 @@ export function FloatingEmojiShower({
   useEffect(() => {
     if (!burst) return;
     setPhase("approach");
-    const choreo = getChoreography(burst.label, burst.emoji);
+    const choreo = getChoreography(burst.label);
     const t = window.setTimeout(() => {
       setPhase("action");
     }, choreo.approachMs);
@@ -201,8 +283,15 @@ export function FloatingEmojiShower({
 
   if (!burst) return null;
 
-  const choreo = getChoreography(burst.label, burst.emoji);
+  const choreo = getChoreography(burst.label);
   const isArrived = phase === "action" || phase === "replied";
+
+  const bothOriginal =
+    (senderAppearance?.avatarMode ?? "original") === "original" &&
+    (receiverAppearance?.avatarMode ?? "original") === "original";
+  const showSpecialCoupleScene =
+    isArrived && bothOriginal && choreo.interactionKey !== null;
+
   const senderPose: AvatarPose = isArrived ? choreo.senderPoseAfter : "walk";
   const receiverPose: AvatarPose =
     phase === "replied"
@@ -229,110 +318,131 @@ export function FloatingEmojiShower({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 18 }}
           className="relative flex items-end justify-center"
-          style={{ width: 320, height: 155 }}
+          style={{ width: "min(360px, 94vw)", height: 175 }}
         >
-          {/* Action-specific rising particles between the two characters */}
+          {/* Real 80x80 Pixel-Art Rising Particles — framed cleanly on left & right sides (never covering heads/text!) */}
           {isArrived &&
-            [0, 1, 2, 3].map((i) => (
-              <motion.span
-                key={`fx-${burst.id}-${i}`}
-                initial={{ opacity: 0, y: -55, x: (i - 1.5) * 18, scale: 0.6 }}
-                animate={{
-                  opacity: [0, 1, 1, 0],
-                  y: [-55, -110 - i * 12],
-                  scale: [0.7, 1.15, 0.9],
-                }}
-                transition={{
-                  duration: 1.5,
-                  delay: i * 0.22,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-                className="pointer-events-none absolute bottom-8 left-1/2 z-30 -translate-x-1/2 text-lg font-bold text-[#c76480]"
+            [-84, -60, 60, 84].map((xOffset, i) => {
+              const pKey = choreo.particles[i % choreo.particles.length];
+              const pSrc = `${interactionsSpec.particles.assets[pKey]}?v=${interactionsSpec.version}`;
+              return (
+                <motion.img
+                  key={`fx-${burst.id}-${i}`}
+                  src={pSrc}
+                  alt=""
+                  draggable={false}
+                  initial={{
+                    opacity: 0,
+                    y: -28,
+                    x: xOffset,
+                    scale: 0.6,
+                  }}
+                  animate={{
+                    opacity: [0, 0.9, 0.85, 0],
+                    y: [-28, -96 - (i % 2) * 16],
+                    scale: [0.65, 1, 0.82],
+                  }}
+                  transition={{
+                    duration: 1.75,
+                    delay: i * 0.28,
+                    repeat: 2,
+                    ease: "easeOut",
+                  }}
+                  style={{ imageRendering: "pixelated" }}
+                  className="pixelated pointer-events-none absolute bottom-10 left-1/2 z-30 h-5 w-5 -translate-x-1/2 object-contain"
+                />
+              );
+            })}
+
+          {showSpecialCoupleScene && choreo.interactionKey ? (
+            /* Option 2: Dedicated 600x400 Couple Interaction Scene (Original Him & Her) */
+            <div className="relative z-20 flex max-w-full flex-col items-center">
+              <div className="mb-2 flex max-w-[92vw] flex-wrap items-center justify-center gap-1.5">
+                <span className="pill-white px-3 py-0.5 text-[10px] font-bold text-[#181617]">
+                  {burst.senderName}: {burst.label}!
+                </span>
+                <span className="pill-well-lily px-3 py-0.5 text-[10px] font-bold text-[#7a354a]">
+                  {phase === "replied"
+                    ? "Terkirim balik!"
+                    : choreo.receiverReplyText}
+                </span>
+              </div>
+              <CoupleInteractionSprite
+                interactionKey={choreo.interactionKey}
+                flipHorizontal={burst.senderRole === "her"}
+              />
+            </div>
+          ) : (
+            /* Option 1: Modular Wardrobe v8.0.0 Pose Clips (or Approach Run) */
+            <>
+              <motion.div
+                initial={{ x: -135, rotate: 0 }}
+                animate={
+                  isArrived
+                    ? {
+                        x: -choreo.meetDistancePx,
+                        rotate: choreo.senderLeanDeg,
+                      }
+                    : { x: -choreo.meetDistancePx, rotate: 0 }
+                }
+                transition={
+                  isArrived
+                    ? { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: choreo.approachMs / 1000, ease: "linear" }
+                }
+                className="relative z-20 flex flex-col items-center"
               >
-                {choreo.floatingSymbol}
-              </motion.span>
-            ))}
+                <span className="pill-white mb-1 px-2.5 py-0.5 text-[10px] font-bold text-[#181617]">
+                  {burst.senderName}: {burst.label}!
+                </span>
+                <CharacterActor
+                  role={burst.senderRole}
+                  appearance={senderAppearance || null}
+                  pose={senderPose}
+                  expression={senderExpr}
+                  flipLeft={false}
+                />
+              </motion.div>
 
-          {/* Sender Character (runs in from left using real walk frames -> performs action!) */}
-          <motion.div
-            initial={{ x: -135, rotate: 0 }}
-            animate={
-              isArrived
-                ? {
-                    x: -choreo.meetDistancePx,
-                    rotate:
-                      burst.label === "Peluk"
-                        ? [0, choreo.senderLeanDeg, choreo.senderLeanDeg - 3, choreo.senderLeanDeg]
-                        : choreo.senderLeanDeg,
-                    scaleX: burst.label === "Peluk" ? [1, 0.94, 1] : 1,
-                  }
-                : { x: -choreo.meetDistancePx, rotate: 0 }
-            }
-            transition={
-              isArrived
-                ? { duration: 0.55, ease: "easeInOut" }
-                : { duration: choreo.approachMs / 1000, ease: "linear" }
-            }
-            className="relative z-20 flex flex-col items-center"
-          >
-            <span className="mb-1 rounded-full border border-[#f2dce3] bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#111111] shadow-xs">
-              {burst.senderName}: {burst.label}!
-            </span>
-            <CharacterActor
-              role={burst.senderRole}
-              appearance={senderAppearance || null}
-              pose={senderPose}
-              expression={senderExpr}
-              flipLeft={false}
-            />
-          </motion.div>
-
-          {/* Receiver Character (facing left toward sender -> reacts according to action!) */}
-          <motion.div
-            animate={
-              isArrived
-                ? {
-                    x: choreo.meetDistancePx,
-                    rotate:
-                      burst.label === "Peluk"
-                        ? [0, choreo.receiverLeanDeg, choreo.receiverLeanDeg + 3, choreo.receiverLeanDeg]
-                        : choreo.receiverLeanDeg,
-                    y:
-                      phase === "replied"
-                        ? [0, -14, 0]
-                        : burst.label === "Semangat" || burst.label === "Sayang"
-                          ? [0, -10, 0]
-                          : 0,
-                  }
-                : { x: 56, rotate: 0 }
-            }
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="relative z-10 flex flex-col items-center"
-          >
-            <span className="mb-1 whitespace-nowrap rounded-full border border-[#dce7de] bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#2f573a] shadow-xs">
-              {phase === "replied"
-                ? "Terkirim balik!"
-                : isArrived
-                  ? choreo.receiverReplyText
-                  : "Eh?!"}
-            </span>
-            <CharacterActor
-              role={burst.receiverRole}
-              appearance={receiverAppearance || null}
-              pose={receiverPose}
-              expression={receiverExpr}
-              flipLeft={true}
-            />
-          </motion.div>
+              <motion.div
+                animate={
+                  isArrived
+                    ? {
+                        x: choreo.meetDistancePx,
+                        rotate: choreo.receiverLeanDeg,
+                        y: phase === "replied" ? [0, -12, 0] : 0,
+                      }
+                    : { x: 56, rotate: 0 }
+                }
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 flex flex-col items-center"
+              >
+                <span className="pill-well-lily mb-1 whitespace-nowrap px-2.5 py-0.5 text-[10px] font-bold text-[#7a354a]">
+                  {phase === "replied"
+                    ? "Terkirim balik!"
+                    : isArrived
+                      ? choreo.receiverReplyText
+                      : "Eh?!"}
+                </span>
+                <CharacterActor
+                  role={burst.receiverRole}
+                  appearance={receiverAppearance || null}
+                  pose={receiverPose}
+                  expression={receiverExpr}
+                  flipLeft={true}
+                />
+              </motion.div>
+            </>
+          )}
         </motion.div>
 
-        {/* Interactive Mini Action Bar (click to reply or dismiss, zero big box!) */}
+        {/* Soft Tactile Interactive Reply Pill */}
         {isArrived && (
           <motion.div
             initial={{ opacity: 0, y: 6, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="pointer-events-auto mt-1 flex items-center gap-1.5 rounded-full border border-[#e8e5df] bg-white/95 px-2 py-1 shadow-[0_8px_24px_rgba(17,17,17,0.12)] backdrop-blur-md"
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="pointer-events-auto mt-1.5 flex items-center gap-1.5 rounded-full border border-[#efeae4] bg-white/95 p-1.5 shadow-[0_10px_28px_rgba(24,22,23,0.12)] backdrop-blur-md"
           >
             {onReply && phase !== "replied" && (
               <button
@@ -341,12 +451,12 @@ export function FloatingEmojiShower({
                   setPhase("replied");
                   onReply(burst);
                 }}
-                className="inline-flex items-center gap-1 rounded-full bg-[#111111] px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#2a2a2a]"
+                className="pill-lily inline-flex items-center gap-1.5 px-4 py-1.5 text-[11px]"
               >
                 {burst.label === "Semangat" ? (
-                  <Sparkles className="h-3 w-3 text-[#f3c6d3]" />
+                  <Sparkles className="h-3 w-3" />
                 ) : (
-                  <Heart className="h-3 w-3 text-[#f3c6d3]" />
+                  <Heart className="h-3 w-3" />
                 )}
                 {choreo.replyButton}
               </button>
@@ -356,7 +466,7 @@ export function FloatingEmojiShower({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Tutup animasi"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#6e6a64] hover:bg-[#f5f3ee] hover:text-[#111111]"
+                className="pill-white inline-flex h-7 w-7 items-center justify-center text-[#5f5b58] hover:text-[#181617]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

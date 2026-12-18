@@ -21,7 +21,31 @@ export type WardrobePoseFrame =
   | "walk-3"
   | "jump"
   | "climb-1"
-  | "climb-2";
+  | "climb-2"
+  | "kangen-1"
+  | "kangen-2"
+  | "sayang-1"
+  | "sayang-2"
+  | "peluk-open"
+  | "peluk-hug"
+  | "semangat-1"
+  | "semangat-2"
+  | "hehe-1"
+  | "hehe-2"
+  | "istirahat-1"
+  | "istirahat-2";
+
+export type WardrobeClipKey =
+  | "idle"
+  | "walk"
+  | "jump"
+  | "climb"
+  | "kangen"
+  | "sayang"
+  | "peluk"
+  | "semangat"
+  | "hehe"
+  | "istirahat";
 
 export interface LayerOrderEntry {
   slot: RenderSlot;
@@ -59,13 +83,8 @@ export interface WardrobeAnimationsSpec {
   headBobSlots: RenderSlot[];
   posePathTemplate: string;
   slotFolders: Partial<Record<WardrobeSlot, string>>;
-  poses: Record<WardrobePoseFrame, { headBobLogicalPx: number }>;
-  clips: {
-    idle: { frames: WardrobePoseFrame[]; fps: number };
-    walk: { frames: WardrobePoseFrame[]; fps: number };
-    jump: { frames: WardrobePoseFrame[]; fps: number };
-    climb: { frames: WardrobePoseFrame[]; fps: number };
-  };
+  poses: Partial<Record<WardrobePoseFrame, { headBobLogicalPx: number }>>;
+  clips: Partial<Record<WardrobeClipKey, { frames: WardrobePoseFrame[]; fps: number }>>;
 }
 
 export interface WardrobeCatalog {
@@ -91,6 +110,7 @@ export interface ResolvedAvatarLayer {
   key: string;
   slot: RenderSlot;
   src: string;
+  fallbackSrc: string;
   zIndex: number;
   headBobPercent: number;
   alt: string;
@@ -98,7 +118,7 @@ export interface ResolvedAvatarLayer {
 
 export const OPTIONAL_SLOTS: WardrobeSlot[] = ["glasses", "head_acc", "back_acc"];
 
-const CACHE_VER = "3";
+const CACHE_VER = (rawCatalog as WardrobeCatalog).version || "7.0.0";
 
 function withVersion(url: string): string {
   return url.includes("?") ? url : `${url}?v=${CACHE_VER}`;
@@ -203,10 +223,12 @@ export function resolveAvatarLayers(
       const hairId = effectiveEquipped.hair;
       const hairItem = hairId ? itemById.get(hairId) : undefined;
       if (hairItem?.backSrc) {
+        const versionedBack = withVersion(hairItem.backSrc);
         layers.push({
           key: `hair_back:${hairItem.id}`,
           slot: "hair_back",
-          src: withVersion(hairItem.backSrc),
+          src: versionedBack,
+          fallbackSrc: versionedBack,
           zIndex: entry.zIndex,
           headBobPercent: headBobSet.has("hair_back") ? headBobPercent : 0,
           alt: `${hairItem.name} (belakang)`,
@@ -235,6 +257,7 @@ export function resolveAvatarLayers(
       key: `${entry.slot}:${item.id}`,
       slot: entry.slot,
       src: withVersion(src),
+      fallbackSrc: withVersion(item.src),
       zIndex: entry.zIndex,
       headBobPercent: headBobSet.has(entry.slot) ? headBobPercent : 0,
       alt: item.name,

@@ -4,11 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useScroll, useSpring } from "motion/react";
 
-export type LilyRenderMode = "ascii" | "smooth";
-
 interface ThreeLilyAsciiHeroProps {
   scrollTargetRef: RefObject<HTMLElement | null>;
-  renderMode?: LilyRenderMode;
   onProgressChange?: (progress: number) => void;
 }
 
@@ -26,7 +23,8 @@ interface FlowerRig {
   baseScale: number;
 }
 
-const ASCII_RAMP = " .,:;-~=+*#%@MW";
+// Curated 17-step high-contrast botanical ASCII shading ramp (delicate edges -> deep cores)
+const ASCII_RAMP = " .·,:;-~=+*ox#%@&";
 
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -43,8 +41,8 @@ function boostColorForLightCanvas(
   b: number
 ): [number, number, number] {
   const avg = (r + g + b) / 3;
-  const sat = 1.46;
-  const dark = 0.85;
+  const sat = 1.52;
+  const dark = 0.9;
   return [
     Math.max(0, Math.min(255, Math.round((avg + (r - avg) * sat) * dark))),
     Math.max(0, Math.min(255, Math.round((avg + (g - avg) * sat) * dark))),
@@ -343,7 +341,6 @@ const BOUQUET_LAYOUT = [
 
 export function ThreeLilyAsciiHero({
   scrollTargetRef,
-  renderMode = "ascii",
   onProgressChange,
 }: ThreeLilyAsciiHeroProps) {
   const asciiCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -360,8 +357,6 @@ export function ThreeLilyAsciiHero({
   });
 
   const progressRef = useRef(0);
-  const modeRef = useRef<LilyRenderMode>(renderMode);
-  modeRef.current = renderMode;
 
   const callbackRef = useRef(onProgressChange);
   callbackRef.current = onProgressChange;
@@ -419,8 +414,8 @@ export function ThreeLilyAsciiHero({
       0.1,
       50
     );
-    camera.position.set(0, 0.35, 5.85);
-    camera.lookAt(0, 0.2, 0);
+    camera.position.set(0, 0.36, 5.15);
+    camera.lookAt(0, 0.24, 0);
 
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xc9e0cc, 1.2);
     scene.add(hemiLight);
@@ -654,11 +649,11 @@ export function ThreeLilyAsciiHero({
       asciiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const isMobile = w < 640;
-      fontSize = isMobile ? 8 : 9.2;
-      cellW = isMobile ? 5.0 : 5.7;
-      cellH = isMobile ? 8.4 : 9.5;
-      asciiCols = Math.max(72, Math.min(220, Math.floor(w / cellW)));
-      asciiRows = Math.max(48, Math.min(115, Math.floor(h / cellH)));
+      fontSize = isMobile ? 6.8 : 7.6;
+      cellW = isMobile ? 4.1 : 4.5;
+      cellH = isMobile ? 6.8 : 7.5;
+      asciiCols = Math.max(88, Math.min(280, Math.floor(w / cellW)));
+      asciiRows = Math.max(56, Math.min(148, Math.floor(h / cellH)));
 
       renderTarget.dispose();
       renderTarget = new THREE.WebGLRenderTarget(asciiCols, asciiRows, {
@@ -684,63 +679,70 @@ export function ThreeLilyAsciiHero({
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-      // Natural extrusion growth (0.32 -> 1.0) with ZERO vertical squashing!
-      const stemProgress = 0.32 + 0.68 * smoothstep(0.0, 0.38, p);
-      // Small tender closed bud is ALREADY visible at scroll=0 (never a raw cut straw!)
-      const budScale = 0.24 + 0.76 * smoothstep(0.05, 0.48, p);
-      const baseBloom = smoothstep(0.38, 0.94, p);
+      // TRUE 0 -> 100% emergence: completely empty at scroll=0, then organically sprouts,
+      // grows stems, unfurls leaves, forms buds, and blooms into full Oriental Lilies!
+      const isEmerging = p > 0.012;
+      bouquetRoot.visible = isEmerging;
+
+      const baseBloom = smoothstep(0.46, 0.96, p);
 
       bouquetRoot.rotation.y =
-        -0.14 + p * 0.32 + pointer.x * 0.2 + Math.sin(t * 0.55) * 0.04;
+        -0.16 + p * 0.34 + pointer.x * 0.2 + Math.sin(t * 0.55) * 0.04;
       bouquetRoot.rotation.x = pointer.y * 0.07;
       bouquetRoot.position.y = 0.14;
 
       for (let i = 0; i < rigs.length; i++) {
         const rig = rigs[i];
+        const stemDelay = rig.bloomDelay * 0.18;
 
-        // Extrude stem cleanly via drawRange (multiple of 6 indices per quad ring!)
+        // Stem starts at 0 rings (nothing) and extrudes smoothly upward with scroll
+        const stemProgress = smoothstep(0.015 + stemDelay, 0.48 + stemDelay, p);
         const ringIndices = 8 * 6;
-        const activeRings = Math.max(
-          2,
-          Math.round(stemProgress * (rig.stemTotalIndices / ringIndices))
-        );
+        const totalRings = Math.floor(rig.stemTotalIndices / ringIndices);
+        const activeRings = Math.floor(stemProgress * totalRings);
         rig.stemGeom.setDrawRange(0, activeRings * ringIndices);
 
-        // Uniformly scale each leaf ONLY after the growing stem tip has passed its anchor!
+        // Leaves unfurl from 0 ONLY after the growing stem tip passes their anchor
         for (let l = 0; l < rig.leafGroups.length; l++) {
           const item = rig.leafGroups[l];
-          const lg = smoothstep(item.t, item.t + 0.24, stemProgress);
+          const lg = smoothstep(item.t + 0.02, item.t + 0.26, stemProgress);
+          item.group.visible = lg > 0.01;
           item.group.scale.setScalar(Math.max(0.001, lg));
           item.group.rotation.z = Math.sin(t * 1.15 + i + l) * 0.03;
         }
 
-        // Anchor the flower head / tender bud right at the live growing tip of the stem!
-        rig.curve.getPointAt(clamp01(stemProgress), tipScratch);
+        // Flower bud emerges from 0 once the stem has grown enough, then blooms wide!
+        const budScale = smoothstep(0.24 + stemDelay, 0.62 + stemDelay, p);
+        rig.headGroup.visible = stemProgress > 0.18 && budScale > 0.015;
+        rig.curve.getPointAt(clamp01(Math.max(0.001, stemProgress)), tipScratch);
         rig.headGroup.position.copy(tipScratch);
-        rig.headGroup.scale.setScalar(budScale * rig.baseScale);
+        rig.headGroup.scale.setScalar(Math.max(0.001, budScale * rig.baseScale));
 
         const localBloom = clamp01(
           (baseBloom - rig.bloomDelay) / (1 - rig.bloomDelay)
         );
 
-        // Tight realistic closed bud (0.08 rad) -> graceful recurved Oriental star (1.16 rad)
-        const outerAngle = 0.08 + localBloom * 1.12;
-        const innerAngle = 0.05 + localBloom * 0.94;
+        // Tight closed bud (0.06 rad) -> lush recurved Oriental Lily star (1.22 rad)
+        const outerAngle = 0.06 + localBloom * 1.16;
+        const innerAngle = 0.04 + localBloom * 0.98;
         for (const h of rig.outerTepals) h.rotation.x = outerAngle;
         for (const h of rig.innerTepals) h.rotation.x = innerAngle;
 
         const stScale = smoothstep(0.22, 0.72, localBloom);
+        rig.stamenGroup.visible = stScale > 0.01;
         rig.stamenGroup.scale.setScalar(Math.max(0.001, stScale));
-      }
-
-      if (modeRef.current === "smooth") {
-        renderer.setRenderTarget(null);
-        renderer.render(scene, camera);
-        return;
       }
 
       if (now - lastAsciiMs < 32) return;
       lastAsciiMs = now;
+
+      if (!asciiCtx) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      asciiCtx.clearRect(0, 0, w, h);
+
+      // Completely clean canvas at scroll = 0 (nothing rendered yet!)
+      if (!isEmerging) return;
 
       renderer.setRenderTarget(renderTarget);
       renderer.render(scene, camera);
@@ -754,15 +756,12 @@ export function ThreeLilyAsciiHero({
       );
       renderer.setRenderTarget(null);
 
-      if (!asciiCtx) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      asciiCtx.clearRect(0, 0, w, h);
-      asciiCtx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      asciiCtx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
       asciiCtx.textBaseline = "top";
 
       const offsetX = Math.floor((w - asciiCols * cellW) / 2);
       const offsetY = Math.floor((h - asciiRows * cellH) / 2);
+      const rampMax = ASCII_RAMP.length - 1;
 
       for (let row = 0; row < asciiRows; row++) {
         const srcRow = asciiRows - 1 - row;
@@ -771,7 +770,7 @@ export function ThreeLilyAsciiHero({
         for (let col = 0; col < asciiCols; col++) {
           const pIdx = (srcRow * asciiCols + col) * 4;
           const a = pixelBuffer[pIdx + 3];
-          if (a < 22) continue;
+          if (a < 16) continue;
 
           const [cr, cg, cb] = boostColorForLightCanvas(
             pixelBuffer[pIdx],
@@ -779,14 +778,20 @@ export function ThreeLilyAsciiHero({
             pixelBuffer[pIdx + 2]
           );
 
+          // Full-dynamic-range perceptual shading across all 17 ASCII glyphs
           const luma = (0.299 * cr + 0.587 * cg + 0.114 * cb) / 255;
-          const density = clamp01(0.36 + (1 - luma) * 0.64);
+          const alphaWeight = clamp01((a - 14) / 210);
+          const shade = clamp01(Math.pow(1 - luma, 0.85) * 0.92 + 0.08) * alphaWeight;
           const charIdx = Math.min(
-            ASCII_RAMP.length - 1,
-            Math.max(1, Math.floor(density * (ASCII_RAMP.length - 1)))
+            rampMax,
+            Math.max(1, Math.round(shade * rampMax))
           );
 
-          asciiCtx.fillStyle = `rgb(${cr},${cg},${cb})`;
+          const alphaDraw = Math.min(1, alphaWeight * 1.15);
+          asciiCtx.fillStyle =
+            alphaDraw > 0.95
+              ? `rgb(${cr},${cg},${cb})`
+              : `rgba(${cr},${cg},${cb},${alphaDraw.toFixed(2)})`;
           asciiCtx.fillText(ASCII_RAMP[charIdx], offsetX + col * cellW, drawY);
         }
       }
@@ -810,18 +815,8 @@ export function ThreeLilyAsciiHero({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 select-none"
     >
-      <div
-        ref={webglContainerRef}
-        className={`absolute inset-0 transition-opacity duration-500 ${
-          renderMode === "smooth" ? "opacity-100" : "opacity-0"
-        }`}
-      />
-      <canvas
-        ref={asciiCanvasRef}
-        className={`absolute inset-0 transition-opacity duration-500 ${
-          renderMode === "ascii" ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      <div ref={webglContainerRef} className="hidden" />
+      <canvas ref={asciiCanvasRef} className="absolute inset-0" />
     </div>
   );
 }

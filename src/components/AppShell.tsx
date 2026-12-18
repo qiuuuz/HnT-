@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookHeart,
+  Compass,
   Heart,
   HeartHandshake,
   Images,
@@ -16,6 +17,10 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { useCouple } from "@/components/CoupleContext";
 import { AutonomousShimeji } from "@/components/AutonomousShimeji";
+import {
+  NavbarDropdown,
+  type NavbarDropdownItem,
+} from "@/components/NavbarDropdown";
 import { PartnerAiPet } from "@/components/PartnerAiPet";
 import { PushBellButton } from "@/components/PushBellButton";
 
@@ -60,127 +65,150 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.refresh();
   }
 
+  const isSolo = profile.isPaired === false;
+
+  const spaceMenuItems: NavbarDropdownItem[] = [
+    {
+      id: "catatan",
+      label: isSolo ? "Catatan Pribadi" : "Catatan Berdua",
+      description: isSolo
+        ? "Jurnal harian, ide & mood pribadimu"
+        : `Surat kecil realtime dengan ${profile.partnerName}`,
+      icon: BookHeart,
+      href: "/catatan",
+      active: pathname === "/catatan",
+      tone: "lily",
+    },
+    {
+      id: "galeri",
+      label: isSolo ? "Galeri Pribadi" : "Galeri Berdua",
+      description: isSolo
+        ? "Album foto pribadi ber-folder"
+        : "Album bersama & persetujuan hapus",
+      icon: Images,
+      href: "/galeri",
+      active: pathname === "/galeri",
+      badge: !isSolo && pendingDeleteCount > 0 ? pendingDeleteCount : undefined,
+      tone: "sage",
+    },
+    {
+      id: "lagu",
+      label: "Kirim Lagu",
+      description: "Dinding pesan lagu publik",
+      icon: Music2,
+      href: "/lagu",
+      active: pathname === "/lagu",
+      tone: "default",
+    },
+  ];
+
+  const accountMenuItems: NavbarDropdownItem[] = [
+    {
+      id: "profil",
+      label: "Profil & Wardrobe",
+      description: "Ganti outfit, PIN & pengaturan akun",
+      icon: UserRound,
+      href: "/profil",
+      active: pathname === "/profil",
+      tone: "lily",
+    },
+    ...(profile.isPaired !== false
+      ? [
+          {
+            id: "pet",
+            label: petVisible ? "Sembunyikan Pet" : "Munculkan Pet",
+            description: partnerOnline
+              ? `${profile.partnerName} sedang online`
+              : `Teman AI karakter ${profile.partnerName}`,
+            icon: MessageCircleHeart,
+            onClick: () => togglePet(),
+            active: petVisible,
+            tone: "sage" as const,
+          },
+        ]
+      : [
+          {
+            id: "pair",
+            label: "Hubungkan Pasangan",
+            description: "Tukar kode pasangan 1-on-1",
+            icon: HeartHandshake,
+            href: "/profil",
+            tone: "sage" as const,
+          },
+        ]),
+    {
+      id: "logout",
+      label: "Keluar",
+      description: "Kunci sesi & kembali ke layar PIN",
+      icon: LogOut,
+      onClick: handleLogout,
+      tone: "danger",
+    },
+  ];
+
   return (
-    <div className="min-h-dvh pb-28 md:pb-16">
-      {/* Clay-style Floating White Pill Navbar */}
-      <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
-        <header className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-[#eae7e1] bg-white/95 px-4 py-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.05)] backdrop-blur-md">
-          {/* Left: Brand + Desktop Nav */}
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center">
+    <div className="min-h-dvh pb-32 md:pb-20">
+      {/* Soft Floating Capsule Navbar with Smooth Framer Motion Dropdowns */}
+      <div className="sticky top-0 z-30 px-4 pt-4 sm:px-6 sm:pt-5">
+        <header className="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-[#efeae4] bg-white/90 px-4 py-2.5 shadow-[0_12px_32px_rgba(24,22,23,0.055)] backdrop-blur-md sm:px-5">
+          {/* Left: Brand + Beranda + Ruang Dropdown */}
+          <div className="flex items-center gap-4 sm:gap-5">
+            <Link href="/" className="flex items-center pl-1">
               <BrandLogo />
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`relative inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[#f3c6d3] font-semibold text-[#111111]"
-                        : "text-[#5c5954] hover:bg-[#f5f3ee] hover:text-[#111111]"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {item.label}
-                    {item.href === "/galeri" && pendingDeleteCount > 0 && (
-                      <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111111] px-1 text-[10px] font-bold text-white">
-                        {pendingDeleteCount}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
+            <nav className="hidden items-center gap-1.5 md:flex">
+              <Link
+                href="/"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-all ${
+                  pathname === "/"
+                    ? "pill-lily"
+                    : "font-medium text-[#5f5b58] hover:bg-[#f6f3ef] hover:text-[#181617]"
+                }`}
+              >
+                <Heart className="h-3.5 w-3.5" />
+                Beranda
+              </Link>
+
+              <NavbarDropdown
+                label="Ruang"
+                icon={Compass}
+                items={spaceMenuItems}
+                active={
+                  pathname === "/catatan" ||
+                  pathname === "/galeri" ||
+                  pathname === "/lagu"
+                }
+              />
             </nav>
           </div>
 
-          {/* Right: Presence + Pet (when paired) + Push + Profile + Logout */}
+          {/* Right: Push + Account Smooth Dropdown */}
           <div className="flex items-center gap-2">
-            {profile.isPaired !== false ? (
-              <>
-                <span className="hidden items-center gap-1.5 rounded-xl bg-[#f5f3ee] px-3 py-1.5 text-xs font-medium text-[#4a4742] lg:inline-flex">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      partnerOnline ? "bg-[#3d8b52]" : "bg-[#c7c3bc]"
-                    }`}
-                  />
-                  {partnerOnline
-                    ? `${profile.partnerName} online`
-                    : `${profile.name} & ${profile.partnerName}`}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => togglePet()}
-                  title={
-                    petVisible
-                      ? `Sembunyikan Pet ${profile.partnerName}`
-                      : `Munculkan Pet ${profile.partnerName}`
-                  }
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    petVisible
-                      ? "bg-[#111111] text-white"
-                      : "bg-[#f5f3ee] text-[#111111] hover:bg-[#f3c6d3]"
-                  }`}
-                >
-                  <MessageCircleHeart className="h-3.5 w-3.5" />
-                  <span>{petVisible ? "Tutup Pet" : "Munculkan Pet"}</span>
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/profil"
-                className="hidden items-center gap-1.5 rounded-xl bg-[#fdf2f5] px-3 py-1.5 text-xs font-semibold text-[#9c4c61] transition-colors hover:bg-[#f3c6d3] hover:text-[#111111] sm:inline-flex"
-              >
-                <HeartHandshake className="h-3.5 w-3.5" />
-                Mode Solo · Hubungkan Pasangan
-              </Link>
-            )}
-
             <PushBellButton />
 
-            <Link
-              href="/profil"
-              title="Profil, Password, PIN & Maskot"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ece9e2] bg-[#faf9f6] px-3 py-1.5 transition-colors hover:border-[#d8d3ca] hover:bg-[#f3f1ec]"
-            >
-              <UserRound className="h-3.5 w-3.5 text-[#5c5954]" />
-              <span className="hidden text-xs font-semibold text-[#111111] sm:inline">
-                {profile.name}
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Keluar"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#5c5954] transition-colors hover:bg-[#111111] hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
+            <NavbarDropdown
+              label={profile.name}
+              icon={UserRound}
+              items={accountMenuItems}
+              align="right"
+              triggerVariant="pill-white"
+              dotColor={
+                profile.isPaired !== false
+                  ? partnerOnline
+                    ? "bg-[#3d8b52]"
+                    : "bg-[#cbc6c0]"
+                  : undefined
+              }
+            />
           </div>
         </header>
       </div>
 
-      {/* Subtle Demo Mode Notice */}
-      {profile.isDemoMode && (
-        <div className="mx-auto mt-3 max-w-6xl px-4 sm:px-6">
-          <div className="rounded-xl border border-[#e6e3dc] bg-[#f7f6f2] px-4 py-2 text-center text-xs text-[#5c5954]">
-            Mode Preview Lokal — isi{" "}
-            <code className="font-mono-code rounded bg-white px-1.5 py-0.5 text-[11px] text-[#111111]">
-              .env.local
-            </code>{" "}
-            dengan Supabase untuk sinkronisasi realtime & simpan permanen di semua perangkat.
-          </div>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">{children}</main>
+      {/* Main Content — generous breathing room */}
+      <main className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 sm:pt-12">
+        {children}
+      </main>
 
       {/* Autonomous Shimeji character walking & climbing around the web frame */}
       <AutonomousShimeji />
@@ -190,8 +218,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <PartnerAiPet visible={petVisible} onClose={() => togglePet(false)} />
       )}
 
-      {/* Mobile Floating Bottom Dock */}
-      <nav className="fixed inset-x-3 bottom-3 z-30 rounded-2xl border border-[#e8e5df] bg-white/95 p-1.5 shadow-[0_12px_30px_rgba(17,17,17,0.1)] backdrop-blur-md md:hidden">
+      {/* Mobile Floating Pill Dock */}
+      <nav className="fixed inset-x-4 bottom-4 z-30 rounded-full border border-[#efeae4] bg-white/95 p-1.5 shadow-[0_14px_34px_rgba(24,22,23,0.1)] backdrop-blur-md md:hidden">
         <div className="grid grid-cols-4 gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -200,16 +228,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-all ${
                   active
-                    ? "bg-[#f3c6d3] text-[#111111]"
-                    : "text-[#6b6761] hover:text-[#111111]"
+                    ? "pill-lily"
+                    : "text-[#6b6761] hover:text-[#181617]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
                 <span>{item.shortLabel}</span>
                 {item.href === "/galeri" && pendingDeleteCount > 0 && (
-                  <span className="absolute right-5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111111] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute right-5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#24141b] px-1 text-[10px] font-bold text-white">
                     {pendingDeleteCount}
                   </span>
                 )}

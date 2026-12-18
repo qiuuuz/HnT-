@@ -199,14 +199,20 @@ export function GalleryView() {
     }
   }
 
-  const incomingFolderRequests = folders.filter(
-    (f) => f.delete_requested_by && f.delete_requested_by !== profile.partnerKey
-  );
-  const incomingPhotoRequests = photos.filter(
-    (p) => p.delete_requested_by && p.delete_requested_by !== profile.partnerKey
-  );
+  const isSolo = profile.isPaired === false;
+
+  const incomingFolderRequests = isSolo
+    ? []
+    : folders.filter(
+        (f) => f.delete_requested_by && f.delete_requested_by !== profile.partnerKey
+      );
+  const incomingPhotoRequests = isSolo
+    ? []
+    : photos.filter(
+        (p) => p.delete_requested_by && p.delete_requested_by !== profile.partnerKey
+      );
   const hasIncomingRequests =
-    incomingFolderRequests.length > 0 || incomingPhotoRequests.length > 0;
+    !isSolo && (incomingFolderRequests.length > 0 || incomingPhotoRequests.length > 0);
 
   const activeFolder = folders.find((f) => f.id === selectedFolderId) || null;
   const visiblePhotos =
@@ -215,29 +221,31 @@ export function GalleryView() {
       : photos.filter((p) => p.folder_id === selectedFolderId);
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* Clay Editorial Header */}
+    <div className="space-y-9 pb-16">
+      {/* Airy Editorial Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-block rounded-lg bg-[#f5f3ee] px-2.5 py-1 text-[11px] font-semibold text-[#5c5954]">
-            Mutual-Approval Gallery
+          <span className="pill-well-lily inline-block px-3.5 py-1 text-[11px] font-semibold text-[#9c4c61]">
+            {isSolo ? "Album Ber-folder" : "Persetujuan Bersama"}
           </span>
-          <h1 className="font-display mt-2 text-3xl font-bold text-[#111111] sm:text-4xl">
-            Galeri Berdua
+          <h1 className="font-display mt-3 text-3xl font-bold text-[#181617] sm:text-4xl">
+            {isSolo ? "Galeri Pribadi" : "Galeri Berdua"}
           </h1>
-          <p className="mt-1 text-sm text-[#5c5954]">
-            Kelompokkan foto ke dalam folder kategori. Menghapus foto atau folder butuh persetujuan bersama.
+          <p className="mt-1.5 max-w-xl text-sm text-[#5f5b58]">
+            {isSolo
+              ? "Simpan dan kelompokkan fotomu dalam folder. Saat nanti terhubung dengan pasangan, fitur persetujuan hapus bersama otomatis aktif."
+              : "Kelompokkan foto ke dalam folder kategori. Menghapus foto atau folder butuh persetujuan bersama."}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => {
               setError(null);
               setFolderModalOpen(true);
             }}
-            className="clay-btn-stone inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm"
+            className="pill-white inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
           >
             <FolderPlus className="h-4 w-4" />
             Folder Baru
@@ -249,7 +257,7 @@ export function GalleryView() {
               setUploadFolderId(selectedFolderId === "all" ? "" : selectedFolderId);
               setUploadModalOpen(true);
             }}
-            className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm"
+            className="pill-lily inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
           >
             <ImagePlus className="h-4 w-4" />
             Tambah Foto
@@ -403,12 +411,25 @@ export function GalleryView() {
           </div>
 
           <div className="flex items-center gap-2">
-            {!activeFolder.delete_requested_by ? (
+            {isSolo ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  runFolderDeleteAction(activeFolder.id, "request");
+                  setSelectedFolderId("all");
+                }}
+                className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs text-[#a1465c]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Hapus Folder
+              </button>
+            ) : !activeFolder.delete_requested_by ? (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => runFolderDeleteAction(activeFolder.id, "request")}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#fdf2f5] px-3 py-1.5 font-semibold text-[#a1465c] hover:bg-[#f7dce4]"
+                className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs text-[#a1465c]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Ajukan Hapus Folder
@@ -418,7 +439,7 @@ export function GalleryView() {
                 type="button"
                 disabled={busy}
                 onClick={() => runFolderDeleteAction(activeFolder.id, "cancel")}
-                className="clay-btn-stone px-3 py-1.5 text-xs"
+                className="pill-white px-4 py-2 text-xs"
               >
                 Batalkan Permintaan
               </button>
@@ -428,7 +449,7 @@ export function GalleryView() {
                   type="button"
                   disabled={busy}
                   onClick={() => runFolderDeleteAction(activeFolder.id, "reject")}
-                  className="clay-btn-stone px-3 py-1.5 text-xs"
+                  className="pill-white px-4 py-2 text-xs"
                 >
                   Simpan Aja
                 </button>
@@ -436,7 +457,7 @@ export function GalleryView() {
                   type="button"
                   disabled={busy}
                   onClick={() => runFolderDeleteAction(activeFolder.id, "approve")}
-                  className="clay-btn-primary px-3 py-1.5 text-xs"
+                  className="pill-lily px-4 py-2 text-xs"
                 >
                   Setuju Hapus
                 </button>
@@ -457,20 +478,24 @@ export function GalleryView() {
           ))}
         </div>
       ) : visiblePhotos.length === 0 ? (
-        <div className="clay-tray">
-          <div className="clay-surface flex flex-col items-center px-6 py-14 text-center">
-            <InteractiveMascot
-              mode="couple"
-              size="md"
-              initialBubble="Yuk simpan foto kenangan di sini!"
-            />
-            <p className="font-display mt-4 text-lg font-bold text-[#111111]">
-              Belum ada foto di folder ini
-            </p>
-            <p className="mt-1 text-xs text-[#6e6a64]">
-              Klik &ldquo;Tambah Foto&rdquo; untuk mulai mengisi album kalian.
-            </p>
-          </div>
+        <div className="clay-surface flex flex-col items-center px-6 py-16 text-center">
+          <InteractiveMascot
+            mode={isSolo ? profile.role : "couple"}
+            size="md"
+            initialBubble={
+              isSolo
+                ? "Yuk simpan foto kenanganmu di sini!"
+                : "Yuk simpan foto kenangan berdua di sini!"
+            }
+          />
+          <p className="font-display mt-4 text-lg font-bold text-[#181617]">
+            Belum ada foto di folder ini
+          </p>
+          <p className="mt-1 text-xs text-[#6e6a64]">
+            {isSolo
+              ? 'Klik "Tambah Foto" untuk mulai mengisi albummu.'
+              : 'Klik "Tambah Foto" untuk mulai mengisi album kalian.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
@@ -742,12 +767,13 @@ export function GalleryView() {
                 </div>
 
                 <div className="mt-4 px-1">
-                  <p className="font-display text-lg font-bold text-[#111111]">
-                    {lightboxPhoto.caption || "Momen manis kita 🌸"}
+                  <p className="font-display text-lg font-bold text-[#181617]">
+                    {lightboxPhoto.caption ||
+                      (isSolo ? "Momen manis 🌸" : "Momen manis kita 🌸")}
                   </p>
                   <p className="mt-1 text-xs text-[#6e6a64]">
                     Diunggah oleh{" "}
-                    <strong className="text-[#111111]">
+                    <strong className="text-[#181617]">
                       {lightboxPhoto.uploaded_by === profile.partnerKey
                         ? profile.name
                         : profile.partnerName}
@@ -755,9 +781,26 @@ export function GalleryView() {
                     {lightboxPhoto.taken_at ? ` · ${lightboxPhoto.taken_at}` : ""}
                   </p>
 
-                  {/* Mutual-Approval Delete Controls */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece9e2] pt-3.5">
-                    {!lightboxPhoto.delete_requested_by ? (
+                  {/* Delete Controls (Direct in Solo Mode, Mutual-Approval in Couple Mode) */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#efeae4] pt-4">
+                    {isSolo ? (
+                      <>
+                        <span className="text-[11px] text-[#7a7670]">
+                          Mode Solo · bisa langsung dihapus
+                        </span>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            runPhotoDeleteAction(lightboxPhoto.id, "request")
+                          }
+                          className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs text-[#a1465c]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Hapus Foto
+                        </button>
+                      </>
+                    ) : !lightboxPhoto.delete_requested_by ? (
                       <>
                         <span className="text-[11px] text-[#7a7670]">
                           Hapus foto butuh persetujuan berdua
@@ -768,7 +811,7 @@ export function GalleryView() {
                           onClick={() =>
                             runPhotoDeleteAction(lightboxPhoto.id, "request")
                           }
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#fdf2f5] px-3.5 py-1.5 text-xs font-semibold text-[#a1465c] hover:bg-[#f6dbe3]"
+                          className="pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs text-[#a1465c]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Ajukan Hapus
@@ -785,7 +828,7 @@ export function GalleryView() {
                           onClick={() =>
                             runPhotoDeleteAction(lightboxPhoto.id, "cancel")
                           }
-                          className="clay-btn-stone px-3.5 py-1.5 text-xs"
+                          className="pill-white px-4 py-2 text-xs"
                         >
                           Batalkan Permintaan
                         </button>
@@ -802,7 +845,7 @@ export function GalleryView() {
                             onClick={() =>
                               runPhotoDeleteAction(lightboxPhoto.id, "reject")
                             }
-                            className="clay-btn-stone px-3.5 py-1.5 text-xs"
+                            className="pill-white px-4 py-2 text-xs"
                           >
                             Simpan Aja
                           </button>
@@ -812,7 +855,7 @@ export function GalleryView() {
                             onClick={() =>
                               runPhotoDeleteAction(lightboxPhoto.id, "approve")
                             }
-                            className="clay-btn-primary inline-flex items-center gap-1 px-3.5 py-1.5 text-xs"
+                            className="pill-lily inline-flex items-center gap-1 px-4 py-2 text-xs"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Setuju Hapus
